@@ -1,0 +1,33 @@
+name: ESP32 Wokwi firmware build
+
+on:
+  push:
+    paths:
+      - "wokwi/**"
+      - ".github/workflows/esp32-wokwi-build.yml"
+  pull_request:
+    paths:
+      - "wokwi/**"
+      - ".github/workflows/esp32-wokwi-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install PlatformIO
+        run: python -m pip install platformio
+
+      - name: Validate Wokwi diagram JSON
+        run: python -m json.tool wokwi/diagram.json > /dev/null
+
+      - name: Build ESP32 firmware
+        run: pio run -d wokwi
