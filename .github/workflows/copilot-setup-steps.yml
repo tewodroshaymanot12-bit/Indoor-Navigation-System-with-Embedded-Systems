@@ -1,0 +1,41 @@
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Install Wokwi CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L https://wokwi.com/ci/install.sh | sh
+
+          cli_path="$(command -v wokwi-cli || true)"
+          if [[ -z "$cli_path" ]]; then
+            cli_path="$(find "$HOME" /usr/local/bin -name wokwi-cli -print -quit 2>/dev/null || true)"
+          fi
+          if [[ -z "$cli_path" || ! -x "$cli_path" ]]; then
+            echo "wokwi-cli was not found after running the official installer." >&2
+            exit 1
+          fi
+
+          cli_dir="$(dirname "$cli_path")"
+          echo "$cli_dir" >> "$GITHUB_PATH"
+
+      - name: Verify Wokwi CLI PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v wokwi-cli
+          wokwi-cli --version
