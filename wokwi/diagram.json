@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "author": "Indoor Navigation System",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "sonar", "top": -120, "left": 300, "attrs": { "distance": "120" } },
+    { "type": "wokwi-lcd1602", "id": "lcd", "top": 170, "left": 280, "attrs": { "pins": "full" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": -20, "left": 480, "attrs": {} }
+  ],
+  "connections": [
+    [ "sonar:VCC", "esp:VIN", "red", [] ],
+    [ "sonar:GND", "esp:GND.1", "black", [] ],
+    [ "sonar:TRIG", "esp:5", "green", [] ],
+    [ "sonar:ECHO", "esp:18", "blue", [] ],
+    [ "lcd:VSS", "esp:GND.1", "black", [] ],
+    [ "lcd:VDD", "esp:VIN", "red", [] ],
+    [ "lcd:V0", "esp:GND.1", "black", [] ],
+    [ "lcd:RS", "esp:22", "green", [] ],
+    [ "lcd:E", "esp:23", "green", [] ],
+    [ "lcd:D4", "esp:19", "blue", [] ],
+    [ "lcd:D5", "esp:21", "blue", [] ],
+    [ "lcd:D6", "esp:16", "blue", [] ],
+    [ "lcd:D7", "esp:17", "blue", [] ],
+    [ "lcd:RW", "esp:GND.1", "black", [] ],
+    [ "lcd: A", "esp:VIN", "red", [] ],
+    [ "lcd: K", "esp:GND.1", "black", [] ],
+    [ "buzzer:1", "esp:GND.1", "black", [] ],
+    [ "buzzer:2", "esp:25", "purple", [] ],
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ]
+  ],
+  "serialMonitor": { "display": "always", "newline": "lf" }
+}
