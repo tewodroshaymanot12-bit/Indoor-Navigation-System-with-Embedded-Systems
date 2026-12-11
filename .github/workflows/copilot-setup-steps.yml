@@ -32,5 +32,10 @@ jobs:
 
           cli_dir="$(dirname "$cli_path")"
           echo "$cli_dir" >> "$GITHUB_PATH"
-          export PATH="$cli_dir:$PATH"
+
+      - name: Verify Wokwi CLI PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v wokwi-cli
           wokwi-cli --version
