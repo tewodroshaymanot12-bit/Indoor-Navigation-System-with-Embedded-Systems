@@ -1,40 +1,28 @@
-"""Forward numeric distance readings from a serial device to the Flask API."""
-import os
-import time
-import requests
 import serial
+import requests
 
-PORT = os.getenv("INDOOR_NAV_SERIAL_PORT", "COM6")
-BAUD_RATE = 9600
-SERVER = os.getenv("INDOOR_NAV_SERVER", "http://127.0.0.1:5000")
-RECONNECT_DELAY_SECONDS = 2
+PORT = "COM6"
+SERVER = "http://127.0.0.1:5000"
 
-def main():
-    last_sent = None
-    while True:
-        try:
-            with serial.serial_for_url(PORT, baudrate=BAUD_RATE, timeout=1) as ser:
-                print(f"Bridge connected to {PORT} at {BAUD_RATE} baud")
-                while True:
-                    line = ser.readline().decode("utf-8", errors="ignore").strip()
-                    if not line:
-                        continue
-                    try:
-                        cm = int(line)
-                    except ValueError:
-                        continue
-                    if not 0 <= cm <= 400 or cm == last_sent:
-                        continue
-                    try:
-                        response = requests.get(f"{SERVER}/obstacle/{cm}", timeout=2)
-                        response.raise_for_status()
-                        print(f"Distance {cm} cm sent to navigation server")
-                        last_sent = cm
-                    except requests.RequestException as exc:
-                        print(f"Cannot reach navigation server: {exc}")
-        except (serial.SerialException, OSError) as exc:
-            print(f"Cannot open/read {PORT}: {exc}. Retrying in {RECONNECT_DELAY_SECONDS}s")
-            time.sleep(RECONNECT_DELAY_SECONDS)
+try:
+    ser = serial.Serial(PORT, 9600, timeout=1)
+except Exception as e:
+    print("Cannot open", PORT, "-", e)
+    raise 
 
-if __name__ == "__main__":
-    main()
+print("Bridge running. Reading from", PORT)
+last = None
+
+while True:
+    line = ser.readline().decode(errors="ignore").strip()
+    if line.isdigit():
+        cm = int(line)
+        if cm != last:
+            try:
+                requests.get(SERVER + "/obstacle/" + str(cm), timeout=2)
+                print("Distance", cm, "cm sent to the server")
+                last = cm
+            except Exception as e:
+                print("Cannot reach the server:", e)
+
+SystemExit
