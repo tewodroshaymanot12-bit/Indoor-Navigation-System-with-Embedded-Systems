@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indoor Navigation 3D</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <div id="sheetHandle" title="Show or hide the panel"><span></span></div>
+    <header id="brand">
+      <div>
+        <h1 id="bname">Indoor Navigation</h1>
+        <p id="bsub">3D building viewer</p>
+      </div>
+      <span id="conn" class="pill off">Connecting…</span>
+    </header>
+
+    <section class="sec live" id="liveSec">
+      <div class="status-row"><span id="stateTxt" class="state">Ready</span><span id="floorTxt" class="floorpill">Floor 1</span></div>
+      <div id="instr" class="instr">Choose a destination to start.</div>
+      <div id="next" class="next"></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="meta"><span id="pct">0%</span><span id="eta"></span><span id="dist"></span></div>
+      <div class="btns">
+        <button id="bStart" class="primary">Start</button>
+        <button id="bPause">Pause</button>
+        <button id="bResume" hidden>Resume</button>
+        <button id="bReset">Reset</button>
+      </div>
+    </section>
+
+    <section class="sec" id="planSec">
+      <h2>Route</h2>
+      <label>From <select id="selFrom"></select></label>
+      <label>To <select id="selTo"><option value="">Choose destination…</option></select></label>
+      <div class="seg" id="modeSeg" role="group" aria-label="Route type">
+        <button data-m="auto" class="on">Fastest</button><button data-m="stairs">Stairs</button><button data-m="elevator">Elevator</button>
+      </div>
+      <div id="opts" class="opts"></div>
+      <details id="dirs"><summary>Directions</summary><ol id="dirList"></ol></details>
+    </section>
+
+    <section class="sec" id="viewSec">
+      <h2>View</h2>
+      <div class="seg" id="focusSeg" role="group" aria-label="Floor display">
+        <button data-f="auto" class="on">Auto</button><button data-f="all">All</button><button data-f="0">1</button><button data-f="1">2</button><button data-f="2">3</button>
+      </div>
+      <div class="chk">
+        <label><input type="checkbox" id="cSolo"> Only this floor</label>
+        <label><input type="checkbox" id="cLabels" checked> Room labels</label>
+        <label><input type="checkbox" id="cFollow" checked> Follow person</label>
+        <label><input type="checkbox" id="cRoof"> Roof</label>
+        <label><input type="checkbox" id="cVoice"> Voice</label>
+      </div>
+      <label class="range">Spread floors <input type="range" id="rSpread" min="0" max="9" step="0.1" value="0"></label>
+      <div class="btns small">
+        <button data-view="iso">3D view</button><button data-view="top">Top</button><button data-view="front">Front</button><button data-view="person">Find me</button>
+      </div>
+    </section>
+
+    <section class="sec" id="mapSec">
+      <h2>Floor plan <small id="planName"></small></h2>
+      <canvas id="plan" width="640" height="320"></canvas>
+    </section>
+
+    <section class="sec" id="testSec">
+      <h2>Simulation</h2>
+      <div class="btns small">
+        <button data-obs="30">Obstacle 30 cm</button><button data-obs="80">Obstacle 80 cm</button><button data-obs="300">Clear obstacle</button>
+      </div>
+      <div class="seg small" id="speedSeg">
+        <button data-sp="1" class="on">1×</button><button data-sp="3">3×</button><button data-sp="6">6×</button><button data-sp="12">12×</button>
+      </div>
+      <div class="btns small"><button id="bUnblock">Clear blocked corridors</button></div>
+      <div id="blockTxt" class="hint"></div>
+      <div id="obsTxt" class="hint"></div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <canvas id="ov"></canvas>
+    <div id="floors" role="group" aria-label="Floors"></div>
+    <div id="toast"></div>
+    <div id="err" hidden></div>
+  </main>
+</div>
+<script src="gl.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
