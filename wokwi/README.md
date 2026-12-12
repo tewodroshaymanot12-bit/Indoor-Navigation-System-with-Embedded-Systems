@@ -4,17 +4,19 @@ This is an additional simulation target. The original AT89C51/Proteus project, H
 
 ## Hardware
 
-- ESP32 DevKit V1 (`wokwi-esp32-devkit-v1` part, pins named `D5`, `D18`, ...)
+- ESP32 DevKit V1
 - HC-SR04 ultrasonic distance sensor
-- 16x2 LCD (4-bit interface)
+- 16x2 LCD in I2C mode (address `0x27`)
 - Buzzer
 
 | Function | ESP32 GPIO |
 | --- | ---: |
 | HC-SR04 TRIG / ECHO | 5 / 18 |
-| LCD RS / E / D4-D7 | 22 / 23 / 19 / 21 / 16 / 17 |
+| LCD SDA / SCL | 21 / 22 |
 | Buzzer | 25 |
 | UART0 | 9600 baud |
+
+The I2C LCD wiring matches the browser Wokwi setup previously confirmed by the project owner. The diagram uses the I2C LCD mode rather than the earlier 4-bit parallel wiring.
 
 **Physical hardware warning:** HC-SR04 ECHO can output 5V. ESP32 GPIO is not 5V tolerant. Use a voltage divider or level shifter before connecting a real sensor to GPIO18.
 
@@ -28,28 +30,32 @@ python -m pip install platformio
 pio run
 ```
 
-Wokwi CLI runtime simulation requires a Wokwi CI token in `WOKWI_CLI_TOKEN`. Never commit the token. GitHub Actions validates the diagram JSON and compiles the firmware.
+GitHub Actions validates the diagram JSON, Python bridge tests, and ESP32 firmware build. A successful compile does not prove live simulator or hardware integration.
 
-## Connect Wokwi to the Python backend
+## Connect Wokwi for VS Code to the Python backend
 
-The `rfc2217ServerPort = 4000` setting in `wokwi.toml` exposes UART0 through Wokwi for VS Code. Open the `wokwi` folder as the VS Code workspace (or use **Wokwi: Select Config File** and choose `wokwi/wokwi.toml`). Open `diagram.json` and start the Wokwi simulator. Keep the simulator tab visible so it continues running.
+The `rfc2217ServerPort = 4000` setting in `wokwi.toml` exposes UART0 through Wokwi for VS Code. This workflow is for the VS Code simulator, not the browser-only simulator.
 
-In a terminal at the repository root, start the existing Flask backend:
+Start the Flask backend from the repository root:
 
 ```powershell
 python navigation.py
 ```
 
-In another terminal at the repository root, install the adapter dependencies and start the dedicated Wokwi bridge:
+In another terminal, install the adapter dependencies and start the dedicated Wokwi bridge:
 
 ```powershell
 python -m pip install pyserial requests
 python wokwi/bridge.py
 ```
 
-The adapter reads lines from `rfc2217://localhost:4000` at 9600 baud. A valid line is a whole number of cm (1-400); it is forwarded to `/obstacle/<cm>` when it changes, and re-sent every 2 s while unchanged (a heartbeat, so a backend that checks sensor freshness keeps seeing a live sensor). Non-numeric lines are ignored, and a failed HTTP request is reported, never counted as delivered. The adapter retries if the simulator or server is unavailable.
+The adapter reads lines from `rfc2217://localhost:4000` at 9600 baud and forwards valid distances (1-400 cm) to `/obstacle/<cm>`. It sends a heartbeat every 2 seconds while the value remains unchanged. Failed HTTP requests are not counted as delivered.
 
-**Failed sensor readings:** when the HC-SR04 times out or reads out of range, the firmware shows `Sensor error!`, beeps, and prints `ERR`. The bridge ignores `ERR`, so an invalid reading is never sent as a clear path. Note: the repository's current `navigation.py` has no sensor-freshness check, so after `ERR` it simply keeps the last distance it received.
+**Sensor errors:** the firmware displays a warning, beeps, and prints `ERR`. The serial adapter ignores invalid lines. With the strict navigation backend, the last valid reading therefore becomes stale after the configured sensor timeout (5 seconds by default), and navigation stops. This is timeout-based fail-safe behavior, not an immediate error notification.
+
+## Browser-based Wokwi and local Flask
+
+The browser simulator's public Wi-Fi gateway can reach internet services but cannot reach your computer's localhost. Wokwi documents `host.wokwi.internal` for reaching a local service when the Private IoT Gateway is enabled; that gateway is a paid feature. The current firmware does not yet implement this Wi-Fi HTTP transport, and browser-to-Flask integration is not claimed as tested. See the official guide: https://docs.wokwi.com/guides/esp32-wifi
 
 ## Tests
 
@@ -64,6 +70,6 @@ For the original Proteus/AT89C51 hardware on a Windows COM port, continue using 
 
 ## Firmware behavior and scope
 
-The ESP32 samples the ultrasonic sensor every 300 ms, displays distance and warning text, and outputs one integer distance per line. Below 50 cm it displays STOP and sounds the buzzer; below 100 cm it displays caution.
+The ESP32 samples the ultrasonic sensor every 300 ms, displays distance and warning text, and outputs one integer distance per line (or `ERR` for an invalid measurement). Below 50 cm it displays STOP and sounds the buzzer; below 100 cm it displays caution.
 
-This adds an ESP32 sensor/controller simulation and serial adapter. It does not replace the route graph, navigation algorithms, or mobile application. End-to-end serial integration still requires a live Wokwi VS Code simulation on the local computer.
+This adds an ESP32 sensor/controller simulation and serial adapter. It does not replace the route graph, navigation algorithms, or mobile application. Live Wokwi simulation, serial forwarding, and physical hardware remain separate integration tests.
