@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "author": "Indoor Navigation System",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "sonar", "top": -120, "left": 300, "attrs": { "distance": "120" } },
+    { "type": "wokwi-lcd1602", "id": "lcd", "top": 170, "left": 280, "attrs": { "pins": "i2c", "i2cAddress": "0x27" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": -20, "left": 480, "attrs": {} }
+  ],
+  "connections": [
+    [ "sonar:VCC", "esp:VIN", "red", [] ],
+    [ "sonar:GND", "esp:GND.1", "black", [] ],
+    [ "sonar:TRIG", "esp:D5", "green", [] ],
+    [ "sonar:ECHO", "esp:D18", "blue", [] ],
+    [ "lcd:GND", "esp:GND.1", "black", [] ],
+    [ "lcd:VCC", "esp:VIN", "red", [] ],
+    [ "lcd:SDA", "esp:D21", "green", [] ],
+    [ "lcd:SCL", "esp:D22", "blue", [] ],
+    [ "buzzer:1", "esp:GND.1", "black", [] ],
+    [ "buzzer:2", "esp:D25", "purple", [] ],
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ]
+  ],
+  "serialMonitor": { "display": "always", "newline": "lf" }
+}
