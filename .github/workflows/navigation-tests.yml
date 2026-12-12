@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: python -m pip install flask
 
-      - name: Run navigation engine, server and sensor tests (102 tests)
+      - name: Run navigation engine, server and sensor tests (111 tests)
         run: python -m unittest -v test_nav_engine test_nav_server test_nav_sensor
 
       - name: Backend starts and answers /health and /obstacle
