@@ -4,7 +4,7 @@ This is an additional simulation target. The original AT89C51/Proteus project, H
 
 ## Hardware
 
-- ESP32 DevKit V1
+- ESP32 DevKit V1 (`wokwi-esp32-devkit-v1` part, pins named `D5`, `D18`, ...)
 - HC-SR04 ultrasonic distance sensor
 - 16x2 LCD (4-bit interface)
 - Buzzer
@@ -47,7 +47,18 @@ python -m pip install pyserial requests
 python wokwi/bridge.py
 ```
 
-The adapter reads numeric distance lines from `rfc2217://localhost:4000` at 9600 baud and forwards changed values to the existing `/obstacle/<cm>` endpoint. It ignores non-numeric output and retries if the simulator or server is temporarily unavailable.
+The adapter reads lines from `rfc2217://localhost:4000` at 9600 baud. A valid line is a whole number of cm (1-400); it is forwarded to `/obstacle/<cm>` when it changes, and re-sent every 2 s while unchanged (a heartbeat, so a backend that checks sensor freshness keeps seeing a live sensor). Non-numeric lines are ignored, and a failed HTTP request is reported, never counted as delivered. The adapter retries if the simulator or server is unavailable.
+
+**Failed sensor readings:** when the HC-SR04 times out or reads out of range, the firmware shows `Sensor error!`, beeps, and prints `ERR`. The bridge ignores `ERR`, so an invalid reading is never sent as a clear path. Note: the repository's current `navigation.py` has no sensor-freshness check, so after `ERR` it simply keeps the last distance it received.
+
+## Tests
+
+```powershell
+python -m py_compile wokwi/bridge.py
+python wokwi/test_bridge.py
+```
+
+These run without a serial port, Wokwi or Flask. GitHub Actions runs them and also compiles the firmware.
 
 For the original Proteus/AT89C51 hardware on a Windows COM port, continue using the unchanged root `bridge.py`. The Wokwi adapter is separate so the original workflow remains intact.
 

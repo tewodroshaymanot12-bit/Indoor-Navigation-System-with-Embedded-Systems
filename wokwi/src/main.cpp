@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <LiquidCrystal.h>
 
-// ESP32 DevKitC V4 pin map used by diagram.json.
+// ESP32 DevKit V1 pin map used by diagram.json (GPIO numbers).
 namespace Pins {
 constexpr uint8_t trig = 5;
 constexpr uint8_t echo = 18;
@@ -19,7 +19,8 @@ constexpr uint32_t SAMPLE_INTERVAL_MS = 300;
 constexpr uint32_t ECHO_TIMEOUT_US = 30000;
 constexpr int STOP_DISTANCE_CM = 50;
 constexpr int CAUTION_DISTANCE_CM = 100;
-constexpr int INVALID_DISTANCE_CM = 400;
+constexpr int MAX_VALID_CM = 400;     // HC-SR04 useful range
+constexpr int INVALID_READING = -1;   // timeout / out of range: NEVER treated as clear
 
 LiquidCrystal lcd(Pins::lcdRs, Pins::lcdEnable, Pins::lcdD4,
                   Pins::lcdD5, Pins::lcdD6, Pins::lcdD7);
@@ -35,12 +36,12 @@ int readDistanceCm() {
 
   const uint32_t duration = pulseIn(Pins::echo, HIGH, ECHO_TIMEOUT_US);
   if (duration == 0) {
-    return INVALID_DISTANCE_CM;
+    return INVALID_READING;
   }
 
   const int distance = static_cast<int>(duration * 0.0343f / 2.0f);
-  if (distance <= 0 || distance > INVALID_DISTANCE_CM) {
-    return INVALID_DISTANCE_CM;
+  if (distance <= 0 || distance > MAX_VALID_CM) {
+    return INVALID_READING;
   }
   return distance;
 }
@@ -49,7 +50,7 @@ void updateDisplay(int distanceCm) {
   lcd.setCursor(0, 0);
   lcd.print("Distance:       ");
   lcd.setCursor(10, 0);
-  if (distanceCm >= INVALID_DISTANCE_CM) {
+  if (distanceCm == INVALID_READING) {
     lcd.print("--");
   } else {
     lcd.print(distanceCm);
@@ -57,7 +58,11 @@ void updateDisplay(int distanceCm) {
   }
 
   lcd.setCursor(0, 1);
-  if (distanceCm < STOP_DISTANCE_CM) {
+  if (distanceCm == INVALID_READING) {
+    // Unknown is not safe: warn instead of showing "clear".
+    lcd.print("Sensor error!    ");
+    tone(Pins::buzzer, 500, 100);
+  } else if (distanceCm < STOP_DISTANCE_CM) {
     lcd.print("STOP! Obstacle   ");
     tone(Pins::buzzer, 2000);
   } else if (distanceCm < CAUTION_DISTANCE_CM) {
@@ -96,7 +101,12 @@ void loop() {
   const int distanceCm = readDistanceCm();
   updateDisplay(distanceCm);
 
-  // Keep the legacy bridge protocol: one numeric distance per line.
-  // Do not print debug text to Serial while the bridge is connected.
-  Serial.println(distanceCm);
+  // Bridge protocol: one line per sample. A valid reading is a plain integer
+  // (cm). A failed reading is the word ERR, which the bridge ignores, so an
+  // invalid measurement is never forwarded to the backend as a clear path.
+  if (distanceCm == INVALID_READING) {
+    Serial.println("ERR");
+  } else {
+    Serial.println(distanceCm);
+  }
 }

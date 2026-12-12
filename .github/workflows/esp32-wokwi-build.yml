@@ -29,5 +29,10 @@ jobs:
       - name: Validate Wokwi diagram JSON
         run: python -m json.tool wokwi/diagram.json > /dev/null
 
+      - name: Check Wokwi bridge syntax and unit tests
+        run: |
+          python -m py_compile wokwi/bridge.py
+          python wokwi/test_bridge.py
+
       - name: Build ESP32 firmware
         run: pio run -d wokwi
