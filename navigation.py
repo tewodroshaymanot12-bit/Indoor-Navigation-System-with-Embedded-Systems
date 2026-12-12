@@ -16,6 +16,10 @@ New endpoints:
   /block /unblock /blocks /position /speed /sensor
 Optional query parameters:  via=auto|stairs|elevator|accessible   from=<place>
 
+Safety: strict sensor mode is ON by default. Navigation does not move until a fresh valid /obstacle reading has
+arrived, stops when readings go stale (NAV_SENSOR_TIMEOUT, default 5 s) and resumes only after fresh valid ones.
+NAV_SENSOR_REQUIRED=0 turns this off for development/testing only.
+
 Every answer is JSON with "ok": true or false. Errors also carry "error" and an HTTP status
 (400 bad request, 404 unknown thing, 409 not possible now, 500 server problem).
 """
@@ -31,7 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from nav_engine import Building, NavEngine          # noqa: E402
 from nav_session import ApiError, NavSession        # noqa: E402
-from sensor import DEFAULT_TIMEOUT_S, SensorMonitor   # noqa: E402
+from sensor import DEFAULT_TIMEOUT_S, SensorMonitor, parse_required   # noqa: E402
 
 DEFAULT_BUILDING = os.path.join(HERE, "building_sample.json")
 
@@ -44,7 +48,9 @@ def make_app(building_path=None, speed=1.0, sensor_timeout=None, sensor_required
     if sensor_timeout is None:
         sensor_timeout = float(os.environ.get("NAV_SENSOR_TIMEOUT", DEFAULT_TIMEOUT_S))
     if sensor_required is None:
-        sensor_required = os.environ.get("NAV_SENSOR_REQUIRED", "0").strip().lower() in ("1", "true", "yes", "on")
+        # Strict by default: nobody walks until a fresh valid sensor reading arrives. Opt out ONLY for
+        # development/testing with NAV_SENSOR_REQUIRED=0 (or sensor_required=False in code).
+        sensor_required = parse_required(os.environ.get("NAV_SENSOR_REQUIRED"))
     monitor = SensorMonitor(timeout_s=sensor_timeout, required=sensor_required, clock=clock)
     session = NavSession(NavEngine(building), speed=speed, sensor=monitor)
     app = Flask(__name__)
@@ -258,5 +264,7 @@ def run_clock(session, interval=0.1):
 
 if __name__ == "__main__":
     app = make_app(speed=float(os.environ.get("NAV_SPEED", "1.0")))
+    if not app.session.sensor.required:
+        print("WARNING: strict sensor safety is OFF (NAV_SENSOR_REQUIRED=0). Development/testing only.", file=sys.stderr)
     threading.Thread(target=run_clock, args=(app.session,), daemon=True).start()
     app.run(host="0.0.0.0", port=int(os.environ.get("NAV_PORT", "5000")), threaded=True)

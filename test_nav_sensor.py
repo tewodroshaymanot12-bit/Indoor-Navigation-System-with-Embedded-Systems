@@ -73,7 +73,7 @@ class ParseReading(unittest.TestCase):
 
 class MonitorFreshness(unittest.TestCase):
     def test_no_sensor_ok_stale_ok_again(self):
-        clock = FakeClock(); m = SensorMonitor(timeout_s=5.0, clock=clock)
+        clock = FakeClock(); m = SensorMonitor(timeout_s=5.0, required=False, clock=clock)
         self.assertEqual(m.status(), "no_sensor")
         self.assertIsNone(m.age()); self.assertIsNone(m.value); self.assertIsNone(m.path_clear(100))
         self.assertFalse(m.unsafe())                                   # demo mode: not required
@@ -92,7 +92,7 @@ class MonitorFreshness(unittest.TestCase):
         self.assertEqual(m.readings, 2)
 
     def test_invalid_readings_do_not_refresh_the_timestamp(self):
-        clock = FakeClock(); m = SensorMonitor(timeout_s=5.0, clock=clock)
+        clock = FakeClock(); m = SensorMonitor(timeout_s=5.0, required=False, clock=clock)
         m.submit("200"); clock.advance(4.0)
         with self.assertRaises(SensorError):
             m.submit("garbage")
@@ -112,7 +112,7 @@ class MonitorFreshness(unittest.TestCase):
         self.assertFalse(m.unsafe())
 
     def test_snapshot_fields(self):
-        clock = FakeClock(); m = SensorMonitor(timeout_s=3, clock=clock)
+        clock = FakeClock(); m = SensorMonitor(timeout_s=3, required=False, clock=clock)
         s = m.snapshot()
         self.assertEqual((s["status"], s["connected"], s["valid"], s["reading_cm"], s["age_s"], s["path_clear"]),
                          ("no_sensor", False, False, None, None, None))
@@ -307,6 +307,110 @@ class StaleSensorBehaviour(unittest.TestCase):
         get(c, "/obstacle/300"); clock.advance(6)
         _, st = get(c, "/state"); seen.append(st["path_clear"])           # stale
         self.assertEqual(seen, [None, None])
+
+
+class StrictByDefault(unittest.TestCase):
+    """Production default: NAV_SENSOR_REQUIRED unset means STRICT. Nobody moves without a fresh valid reading."""
+
+    def setUp(self):
+        self._old = {k: os.environ.pop(k, None) for k in ("NAV_SENSOR_REQUIRED", "NAV_SENSOR_TIMEOUT")}
+        self.clock = FakeClock()
+        self.app = navigation.make_app(clock=self.clock)          # NO sensor arguments: the production default
+        self.c, self.s = self.app.test_client(), self.app.session
+
+    def tearDown(self):
+        for k, v in self._old.items():
+            if v is not None:
+                os.environ[k] = v
+            else:
+                os.environ.pop(k, None)
+
+    def test_default_is_strict_and_only_explicit_off_words_opt_out(self):
+        from sensor import parse_required
+        self.assertTrue(self.s.sensor.required)
+        self.assertTrue(SensorMonitor().required)
+        for v in (None, "", "1", "true", "yes", "on", "maybe", "  ", "2"):
+            self.assertTrue(parse_required(v), repr(v))
+        for v in ("0", "false", "False", "no", "OFF", " off "):
+            self.assertFalse(parse_required(v), repr(v))
+
+    def test_environment_opt_out_is_explicit(self):
+        os.environ["NAV_SENSOR_REQUIRED"] = "0"
+        self.assertFalse(navigation.make_app(clock=FakeClock()).session.sensor.required)
+        os.environ["NAV_SENSOR_REQUIRED"] = "garbage"                    # unknown text must stay strict
+        self.assertTrue(navigation.make_app(clock=FakeClock()).session.sensor.required)
+
+    def test_navigation_does_not_move_without_a_reading(self):
+        self.assertEqual(get(self.c, "/walk/F0-101")[0], 200)           # the route is planned...
+        start = pos(self.s)
+        run(self.s, 30)                                                  # ...but nobody moves
+        self.assertEqual(pos(self.s), start)
+        self.assertEqual(self.s._nav_state(), "sensor_stop")
+        self.assertFalse(self.s.arrived)
+        st = get(self.c, "/state")[1]
+        self.assertEqual((st["sensor_status"], st["path_clear"]), ("no_sensor", None))
+        self.assertIn("not responding", st["alert"])
+
+    def test_invalid_readings_never_start_or_clear_anything(self):
+        get(self.c, "/walk/F0-101"); start = pos(self.s)
+        for bad in ("ERR", "abc", "-5", "1001", "12.5", "0x10", "", "99999999999"):
+            code, _ = get(self.c, "/obstacle/" + bad) if bad else (404, None)
+            self.assertIn(code, (400, 404), bad)
+            run(self.s, 2)
+        self.assertEqual(pos(self.s), start)
+        st = get(self.c, "/state")[1]
+        self.assertEqual((st["sensor_status"], st["path_clear"]), ("no_sensor", None))
+        self.assertGreater(st["sensor"]["invalid_count"], 0)
+
+    def test_starts_only_after_a_fresh_valid_reading(self):
+        get(self.c, "/walk/F0-101"); start = pos(self.s)
+        run(self.s, 3); self.assertEqual(pos(self.s), start)
+        get(self.c, "/obstacle/300"); run(self.s, 3)
+        self.assertNotEqual(pos(self.s), start)
+        self.assertNotEqual(self.s._nav_state(), "sensor_stop")
+
+    def test_stale_stops_and_only_fresh_valid_readings_resume(self):
+        get(self.c, "/walk/F0-101"); get(self.c, "/obstacle/300"); begin = pos(self.s)
+        for _ in range(30):                                              # walk 3 s with a live sensor
+            self.clock.advance(0.1)
+            if _ % 10 == 0: get(self.c, "/obstacle/300")
+            self.s.tick(0.1)
+        moving = pos(self.s)
+        self.clock.advance(6.0); run(self.s, 0.2)                        # sensor silent for 6 s > 5 s timeout
+        self.assertEqual(self.s._nav_state(), "sensor_stop")
+        stopped = pos(self.s); run(self.s, 10)
+        self.assertEqual(pos(self.s), stopped)
+        self.assertIsNone(get(self.c, "/state")[1]["path_clear"])        # unknown is never "clear"
+        # invalid text does NOT bring the person back
+        for bad in ("ERR", "-1", "5000"):
+            get(self.c, "/obstacle/" + bad)
+        run(self.s, 3); self.assertEqual(self.s._nav_state(), "sensor_stop"); self.assertEqual(pos(self.s), stopped)
+        # a fresh valid reading does
+        get(self.c, "/obstacle/250"); run(self.s, 0.3)
+        self.assertNotEqual(self.s._nav_state(), "sensor_stop")
+        self.assertIn("working again", self.s.message)
+        run(self.s, 3); self.assertNotEqual(pos(self.s), stopped)
+        self.assertNotEqual(begin, moving)                               # it really walked before the stop
+
+    def test_pause_resume_and_reset_do_not_bypass_the_sensor(self):
+        get(self.c, "/walk/F0-101"); get(self.c, "/pause"); get(self.c, "/resume")
+        start = pos(self.s); run(self.s, 5)
+        self.assertEqual(pos(self.s), start)
+        get(self.c, "/reset"); get(self.c, "/walk/F0-101"); run(self.s, 5)
+        self.assertEqual(self.s._nav_state(), "sensor_stop")
+
+    def test_close_obstacle_with_a_fresh_sensor_still_stops(self):
+        get(self.c, "/walk/F0-101"); get(self.c, "/obstacle/30"); run(self.s, 2)
+        st = get(self.c, "/state")[1]
+        self.assertEqual(st["sensor_status"], "ok"); self.assertFalse(st["path_clear"])
+        self.assertNotEqual(self.s._nav_state(), "walking")
+
+    def test_opt_out_is_deliberate_and_keeps_the_old_demo_behaviour(self):
+        app = navigation.make_app(sensor_required=False, clock=FakeClock())
+        c, s = app.test_client(), app.session
+        get(c, "/walk/F0-101"); start = pos(s); run(s, 3)
+        self.assertNotEqual(pos(s), start)
+        self.assertIsNone(get(c, "/state")[1]["path_clear"])             # still never claims "clear"
 
 
 class DemoAndRequiredModes(unittest.TestCase):

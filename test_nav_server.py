@@ -19,7 +19,9 @@ WALK = 1.2
 
 
 def fresh(speed=1.0):
-    app = navigation.make_app(speed=speed)
+    # Deliberate opt-out of strict sensor mode: these tests exercise routing and movement, not sensor safety.
+    # (Strict-by-default behaviour is tested in test_nav_sensor.py.)
+    app = navigation.make_app(speed=speed, sensor_required=False)
     return app, app.test_client(), app.session
 
 
@@ -712,7 +714,7 @@ class Safety(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
             json.dump(data, fh)
         try:
-            app = navigation.make_app(fh.name)
+            app = navigation.make_app(fh.name, sensor_required=False)   # deliberate opt-out (data test)
             self.assertEqual(app.test_client().get("/health").get_json()["building"], "Renamed Building")
         finally:
             os.unlink(fh.name)

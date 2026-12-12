@@ -32,6 +32,8 @@ Wokwi CLI runtime simulation requires a Wokwi CI token in `WOKWI_CLI_TOKEN`. Nev
 
 ## Connect Wokwi to the Python backend
 
+> **Website simulator vs VS Code.** The RFC2217 serial server and `wokwi/bridge.py` below work only with **Wokwi for VS Code** (the simulator runs on your computer). The browser-only simulator at wokwi.com has **no verified connection** to a local Flask server or to this bridge. Connecting the website simulator needs a different, separately tested route (for example ESP32 Wi-Fi HTTP to a backend the simulator can reach). That has not been built or tested.
+
 The `rfc2217ServerPort = 4000` setting in `wokwi.toml` exposes UART0 through Wokwi for VS Code. Open the `wokwi` folder as the VS Code workspace (or use **Wokwi: Select Config File** and choose `wokwi/wokwi.toml`). Open `diagram.json` and start the Wokwi simulator. Keep the simulator tab visible so it continues running.
 
 In a terminal at the repository root, start the existing Flask backend:
@@ -67,3 +69,7 @@ For the original Proteus/AT89C51 hardware on a Windows COM port, continue using 
 The ESP32 samples the ultrasonic sensor every 300 ms, displays distance and warning text, and outputs one integer distance per line. Below 50 cm it displays STOP and sounds the buzzer; below 100 cm it displays caution.
 
 This adds an ESP32 sensor/controller simulation and serial adapter. It does not replace the route graph, navigation algorithms, or mobile application. End-to-end serial integration still requires a live Wokwi VS Code simulation on the local computer.
+
+## Sensor safety (strict by default)
+
+The navigation backend (`navigation.py`) now needs a fresh valid sensor reading before anyone moves. If no reading has arrived, or readings stop for longer than `NAV_SENSOR_TIMEOUT` (5 s by default), the simulated person stops. It resumes only after a fresh valid reading. `ERR` lines and invalid values never count as a clear path. `NAV_SENSOR_REQUIRED=0` turns strict mode off for development and testing only.

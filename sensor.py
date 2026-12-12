@@ -49,13 +49,26 @@ def parse_reading(raw, max_cm=SENSOR_MAX_CM):
     return value
 
 
+_OFF_WORDS = ("0", "false", "no", "off")
+
+
+def parse_required(value):
+    """Strict mode switch from the environment. Unset, empty or unknown text means STRICT (fail-safe);
+    only an explicit 0 / false / no / off turns it off (controlled development and testing only)."""
+    if value is None:
+        return True
+    return str(value).strip().lower() not in _OFF_WORDS
+
+
 class SensorMonitor:
-    def __init__(self, timeout_s=DEFAULT_TIMEOUT_S, required=False, clock=None, max_cm=SENSOR_MAX_CM):
+    def __init__(self, timeout_s=DEFAULT_TIMEOUT_S, required=True, clock=None, max_cm=SENSOR_MAX_CM):
         timeout_s = float(timeout_s)
         if not math.isfinite(timeout_s) or timeout_s <= 0:
             raise ValueError("sensor timeout must be a positive number of seconds")
         self.timeout_s = timeout_s
-        self.required = bool(required)          # True: walking is not allowed until a sensor has reported
+        # True (the default, fail-safe): walking is not allowed until a sensor has reported a fresh valid reading.
+        # False is an explicit opt-out for controlled development/testing only.
+        self.required = bool(required)
         self.max_cm = int(max_cm)
         self.clock = clock or time.monotonic
         self._lock = threading.RLock()
