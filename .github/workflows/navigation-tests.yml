@@ -1,0 +1,53 @@
+name: Navigation backend tests
+
+on:
+  push:
+    paths:
+      - "*.py"
+      - "building_sample.json"
+      - "tools/**"
+      - "viewer/**"
+      - ".github/workflows/navigation-tests.yml"
+  pull_request:
+    paths:
+      - "*.py"
+      - "building_sample.json"
+      - "tools/**"
+      - "viewer/**"
+      - ".github/workflows/navigation-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  navigation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: python -m pip install flask
+
+      - name: Run navigation engine, server and sensor tests (102 tests)
+        run: python -m unittest -v test_nav_engine test_nav_server test_nav_sensor
+
+      - name: Backend starts and answers /health and /obstacle
+        run: |
+          python navigation.py > backend.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:5000/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:5000/health
+          curl -fs http://127.0.0.1:5000/obstacle/50
+          curl -fs http://127.0.0.1:5000/sensor
+          pkill -f "python navigation.py"
+
+      - name: Legacy backend still serves /obstacle (original Proteus bridge)
+        run: |
+          python navigation_legacy.py > legacy.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:5000/state && break; sleep 1; done
+          curl -fs http://127.0.0.1:5000/obstacle/50
+          curl -fs http://127.0.0.1:5000/state | grep -q '"obstacle_cm":50'
+          pkill -f "python navigation_legacy.py"

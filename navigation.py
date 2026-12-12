@@ -1,194 +1,262 @@
-from flask import Flask, jsonify
-from collections import deque
+"""
+navigation.py - indoor navigation server (Flask, port 5000).
+
+Used by: the phone app (index.html in the WebView) and bridge.py (Proteus, calls /obstacle/<cm>).
+
+Files
+  building_sample.json  the building (replace it with your real building)
+  nav_engine.py         routes, directions, blocking          (no web code)
+  nav_session.py        the walking simulation and obstacles  (no web code)
+  navigation.py         this file: only the web API
+
+Existing endpoints (same names, same answers as before, with extra fields added):
+  /places  /state  /move/<place>  /obstacle/<cm>  /route/<dest>  /walk/<dest>  /stop
+New endpoints:
+  /health /building /options/<dest> /navigation /pause /resume /reset /recalculate
+  /block /unblock /blocks /position /speed /sensor
+Optional query parameters:  via=auto|stairs|elevator|accessible   from=<place>
+
+Every answer is JSON with "ok": true or false. Errors also carry "error" and an HTTP status
+(400 bad request, 404 unknown thing, 409 not possible now, 500 server problem).
+"""
+import os
+import sys
 import threading
 import time
+import traceback
 
-app = Flask(__name__)
+from flask import Flask, jsonify, request, redirect, send_from_directory
 
-# SAMPLE BUILDING (one floor). Each line: (place A, place B, meters, instruction from A to B)
-# When you get the real plan of your building, only this list must be changed.
-CORRIDORS = [
-    ("Entrance", "Hallway", 10, "Walk straight 10 meters to the main hallway"),
-    ("Hallway", "Library", 12, "Turn left and walk 12 meters to the library"),
-    ("Hallway", "Registrar", 8, "Turn right and walk 8 meters to the registrar office"),
-    ("Hallway", "Cafeteria", 14, "Turn right and walk 14 meters to the cafeteria"),
-    ("Hallway", "Corridor", 15, "Walk straight 15 meters to the east corridor"),
-    ("Corridor", "Lab", 8, "Turn left and walk 8 meters to the lab"),
-    ("Corridor", "Classroom", 10, "Turn right and walk 10 meters to the classroom"),
-    ("Corridor", "Toilet", 6, "Walk straight 6 meters to the toilet"),
-]
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from nav_engine import Building, NavEngine          # noqa: E402
+from nav_session import ApiError, NavSession        # noqa: E402
+from sensor import DEFAULT_TIMEOUT_S, SensorMonitor   # noqa: E402
 
-# Build the map in both directions: place -> {neighbor: spoken instruction}
-MAP = {}
-for a, b, meters, text in CORRIDORS:
-    MAP.setdefault(a, {})[b] = text
-    MAP.setdefault(b, {})[a] = "Turn around and walk %d meters back to the %s" % (
-        meters, a.lower())
-
-STEP_SECONDS = 4  # time the simulated person needs to walk to the next place
-
-location = "Entrance"
-# distance to the nearest obstacle (from Proteus, via the bridge)
-obstacle_cm = 300
-walking = False        # is the simulated person walking now?
-destination = None     # where the person wants to go
-route = []             # list of places on the current route
-message = ""           # last thing the app must speak
-msg_id = 0             # grows by 1 for every new message, so the app speaks it once
-walk_id = 0            # identifies the current walking thread
+DEFAULT_BUILDING = os.path.join(HERE, "building_sample.json")
 
 
-@app.after_request
-def add_cors(resp):
-    resp.headers["Access-Control-Allow-Origin"] = "*"
-    return resp
+def make_app(building_path=None, speed=1.0, sensor_timeout=None, sensor_required=None, clock=None):
+    building = Building.load(building_path or os.environ.get("NAV_BUILDING", DEFAULT_BUILDING))
+    problems = building.validate()
+    if problems:
+        raise SystemExit("The building data has problems:\n  " + "\n  ".join(problems[:20]))
+    if sensor_timeout is None:
+        sensor_timeout = float(os.environ.get("NAV_SENSOR_TIMEOUT", DEFAULT_TIMEOUT_S))
+    if sensor_required is None:
+        sensor_required = os.environ.get("NAV_SENSOR_REQUIRED", "0").strip().lower() in ("1", "true", "yes", "on")
+    monitor = SensorMonitor(timeout_s=sensor_timeout, required=sensor_required, clock=clock)
+    session = NavSession(NavEngine(building), speed=speed, sensor=monitor)
+    app = Flask(__name__)
+    app.session = session
+
+    # ---------------------------------------------------------------- common answers
+    def ok(**kw):
+        kw["ok"] = True
+        return jsonify(kw)
+
+    def fail(status, message, **extra):
+        extra.update({"ok": False, "error": message})
+        return jsonify(extra), status
+
+    @app.after_request
+    def add_cors(resp):
+        resp.headers["Access-Control-Allow-Origin"] = "*"
+        resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    # ---------------------------------------------------------------- 3D viewer (static files in the viewer folder)
+    viewer_dir = os.path.join(HERE, "viewer")
+
+    @app.route("/viewer")
+    def viewer_redirect():
+        return redirect("/viewer/", code=302)
+
+    @app.route("/viewer/")
+    def viewer_index():
+        return send_from_directory(viewer_dir, "index.html")
+
+    @app.route("/viewer/<path:name>")
+    def viewer_file(name):
+        return send_from_directory(viewer_dir, name)
+
+    @app.errorhandler(ApiError)
+    def on_api_error(exc):
+        return fail(exc.status, exc.message, **exc.extra)
+
+    @app.errorhandler(404)
+    def on_404(_):
+        return fail(404, "Not found")
+
+    @app.errorhandler(405)
+    def on_405(_):
+        return fail(405, "Method not allowed")
+
+    @app.errorhandler(Exception)
+    def on_error(exc):
+        traceback.print_exc()                       # the server keeps running
+        return fail(500, "Internal server error")
+
+    def via():
+        return request.args.get("via", "auto").lower()
+
+    def number(name, default=None):
+        raw = request.args.get(name)
+        if raw is None:
+            if default is None:
+                raise ApiError(400, "Missing parameter: " + name)
+            return default
+        try:
+            return float(raw)
+        except ValueError:
+            raise ApiError(400, "Parameter %s must be a number" % name)
+
+    BOTH = ["GET", "POST"]
+
+    # ---------------------------------------------------------------- existing endpoints
+    @app.route("/places")
+    def places():
+        return ok(places=session.places_legacy(), items=session.place_items())
+
+    @app.route("/state")
+    def state():
+        return jsonify(session.state())
+
+    @app.route("/move/<place>", methods=BOTH)
+    def move(place):
+        session.move_to_place(place)
+        s = session.state()
+        return ok(location=s["location"], floor=s["floor"], message=s["message"], msg_id=s["msg_id"])
+
+    @app.route("/obstacle/<value>", methods=BOTH)
+    def obstacle(value):
+        session.set_obstacle(value)                  # 400 with a reason if the reading is not valid
+        s = session.state()
+        return ok(obstacle_cm=s["obstacle_cm"], alert=s["alert"], nav_state=s["nav_state"],
+                  sensor_status=s["sensor_status"], path_clear=s["path_clear"])
+
+    @app.route("/sensor")
+    def sensor_status():
+        return ok(sensor=session.sensor_info())
+
+    @app.route("/route/<dest>")
+    def route(dest):
+        r, steps = session.route_for(dest, via(), request.args.get("from"))
+        info = session._summary(r) if r.steps[:-1] else None
+        return ok(steps=steps, route=info)
+
+    @app.route("/walk/<dest>", methods=BOTH)
+    def walk(dest):
+        return ok(**session.start(dest, via(), request.args.get("from")))
+
+    @app.route("/stop", methods=BOTH)
+    def stop():
+        session.stop()
+        return ok(walking=False, message=session.message)
+
+    # ---------------------------------------------------------------- new endpoints
+    @app.route("/health")
+    def health():
+        return ok(status="running", building=building.name, floors=len(building.floors),
+                  sensor_status=session.sensor.status())
+
+    @app.route("/building")
+    def building_data():
+        return ok(building=building.data)
+
+    @app.route("/options/<dest>")
+    def options(dest):
+        return ok(options=session.options(dest, request.args.get("from")))
+
+    @app.route("/navigation")
+    def navigation():
+        return ok(**session.navigation())
+
+    @app.route("/pause", methods=BOTH)
+    def pause():
+        session.pause()
+        s = session.state()
+        return ok(nav_state=s["nav_state"], message=s["message"])
+
+    @app.route("/resume", methods=BOTH)
+    def resume():
+        session.resume()
+        s = session.state()
+        return ok(nav_state=s["nav_state"], message=s["message"])
+
+    @app.route("/reset", methods=BOTH)
+    def reset():
+        session.reset(request.args.get("to"))
+        s = session.state()
+        return ok(nav_state=s["nav_state"], location=s["location"], message=s["message"])
+
+    @app.route("/recalculate", methods=BOTH)
+    def recalculate():
+        mode = request.args.get("via")
+        session.recalculate(mode.lower() if mode else None)
+        s = session.state()
+        return ok(nav_state=s["nav_state"], mode=s["mode"], message=s["message"])
+
+    @app.route("/block", methods=BOTH)
+    def block():
+        edge = request.args.get("edge")
+        if edge:
+            ids = session.block(edge=edge)
+        else:
+            ids = session.block(floor=int(number("floor")), x_from=number("from"), x_to=number("to"))
+        return ok(blocked=ids, blocks=session.blocked_list())
+
+    @app.route("/unblock", methods=BOTH)
+    def unblock():
+        removed = session.unblock(edge=request.args.get("edge"), everything=request.args.get("all") == "1")
+        return ok(unblocked=removed, blocks=session.blocked_list())
+
+    @app.route("/blocks")
+    def blocks():
+        return ok(blocks=session.blocked_list())
+
+    @app.route("/position", methods=BOTH)
+    def position():
+        if request.args.get("place"):
+            session.move_to_place(request.args["place"])
+        elif request.args.get("x") is not None:
+            session.set_position(number("x"), number("y"), int(number("floor", 0)))
+        return ok(**{k: v for k, v in session.state().items() if k in
+                     ("location", "floor", "floor_label", "position", "nav_state")})
+
+    @app.route("/speed", methods=BOTH)
+    @app.route("/speed/<value>", methods=BOTH)
+    def speed_route(value=None):
+        if value is not None:
+            try:
+                v = float(value)
+            except ValueError:
+                raise ApiError(400, "speed must be a number")
+            if not 0.1 <= v <= 50:
+                raise ApiError(400, "speed must be between 0.1 and 50")
+            session.speed = v
+        return ok(speed=session.speed)
+
+    return app
 
 
-def find_route(start, goal):
-    queue = deque([[start]])
-    seen = {start}
-    while queue:
-        path = queue.popleft()
-        if path[-1] == goal:
-            return path
-        for nxt in MAP[path[-1]]:
-            if nxt not in seen:
-                seen.add(nxt)
-                queue.append(path + [nxt])
-    return None
-
-
-def say(text):
-    global message, msg_id
-    message = text
-    msg_id += 1
-
-
-def tag_detected(place):
-    """The cane (or the app demo) detected the tag of a place."""
-    global location, walking, destination, route
-    location = place
-
-    if destination is None:
-        say("You are at the " + place)
-        return
-
-    if place == destination:
-        say("You have arrived at the " + place)
-        walking = False
-        destination = None
-        route = []
-        return
-
-    prefix = ""
-    if place not in route:
-        prefix = "Wrong way. New route. "
-    path = find_route(place, destination)
-    route = path
-    say(prefix + "You are at the " + place + ". " + MAP[path[0]][path[1]])
-
-
-def walker(my_id):
-    """Simulated person: walks the route alone, place by place."""
-    global walking
-    waited = 0.0
-    paused = False
+def run_clock(session, interval=0.1):
+    """Background clock: moves the simulated person in real time (times session.speed)."""
+    last = time.monotonic()
     while True:
-        if walk_id != my_id or not walking:
-            return
-        if obstacle_cm < 50:
-            if not paused:
-                paused = True
-                say("Stop. Obstacle very close. Waiting")
-            time.sleep(0.5)
-            continue
-        if paused:
-            paused = False
-            say("The way is clear. Continue")
-        time.sleep(0.5)
-        waited += 0.5
-        if waited >= STEP_SECONDS:
-            waited = 0.0
-            path = find_route(location, destination)
-            if path and len(path) > 1:
-                tag_detected(path[1])
+        time.sleep(interval)
+        now = time.monotonic()
+        dt = min(now - last, 1.0)                    # a long pause (sleep mode) must not cause a jump
+        last = now
+        try:
+            session.tick(dt * session.speed)
+        except Exception:
+            traceback.print_exc()
 
 
-@app.route("/places")
-def places():
-    return jsonify(places=list(MAP.keys()))
-
-
-@app.route("/state")
-def state():
-    alert = ""
-    if obstacle_cm < 50:
-        alert = "STOP! Obstacle very close"
-    elif obstacle_cm < 100:
-        alert = "Careful, obstacle ahead"
-    return jsonify(
-        location=location,
-        obstacle_cm=obstacle_cm,
-        alert=alert,
-        walking=walking,
-        destination=destination,
-        message=message,
-        msg_id=msg_id,
-    )
-
-
-@app.route("/move/<place>")
-def move(place):
-    # Demo button: "the cane detected the tag of this place"
-    if place in MAP:
-        tag_detected(place)
-    return jsonify(location=location)
-
-
-@app.route("/obstacle/<int:cm>")
-def obstacle(cm):
-    global obstacle_cm
-    obstacle_cm = cm
-    return jsonify(obstacle_cm=obstacle_cm)
-
-
-@app.route("/route/<dest>")
-def route_steps(dest):
-    if dest not in MAP:
-        return jsonify(error="Unknown place", steps=[])
-    if location == dest:
-        return jsonify(steps=["You are already at " + dest])
-    path = find_route(location, dest)
-    steps = [MAP[path[i]][path[i + 1]] for i in range(len(path) - 1)]
-    steps.append("You have arrived at " + dest)
-    return jsonify(steps=steps)
-
-
-@app.route("/walk/<dest>")
-def walk(dest):
-    global walking, destination, route, walk_id
-    if dest not in MAP:
-        return jsonify(error="Unknown place")
-    if location == dest:
-        say("You are already at the " + dest)
-        return jsonify(walking=False)
-    destination = dest
-    route = find_route(location, dest)
-    walking = True
-    walk_id += 1
-    say("Starting. " + MAP[route[0]][route[1]])
-    threading.Thread(target=walker, args=(walk_id,), daemon=True).start()
-    return jsonify(walking=True, destination=dest)
-
-
-@app.route("/stop")
-def stop():
-    global walking, destination, route
-    walking = False
-    destination = None
-    route = []
-    say("Walking stopped")
-    return jsonify(walking=False)
-
-
-app.run(host="0.0.0.0", port=5000)
+if __name__ == "__main__":
+    app = make_app(speed=float(os.environ.get("NAV_SPEED", "1.0")))
+    threading.Thread(target=run_clock, args=(app.session,), daemon=True).start()
+    app.run(host="0.0.0.0", port=int(os.environ.get("NAV_PORT", "5000")), threaded=True)
