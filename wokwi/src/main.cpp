@@ -1,17 +1,14 @@
 #include <Arduino.h>
-#include <LiquidCrystal.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
 
-// ESP32 DevKit V1 pin map used by diagram.json (GPIO numbers).
+// ESP32 DevKit V1 pin map. This matches the browser Wokwi I2C LCD setup.
 namespace Pins {
 constexpr uint8_t trig = 5;
 constexpr uint8_t echo = 18;
 constexpr uint8_t buzzer = 25;
-constexpr uint8_t lcdRs = 22;
-constexpr uint8_t lcdEnable = 23;
-constexpr uint8_t lcdD4 = 19;
-constexpr uint8_t lcdD5 = 21;
-constexpr uint8_t lcdD6 = 16;
-constexpr uint8_t lcdD7 = 17;
+constexpr uint8_t lcdSda = 21;
+constexpr uint8_t lcdScl = 22;
 }
 
 constexpr uint32_t SERIAL_BAUD = 9600;
@@ -19,11 +16,11 @@ constexpr uint32_t SAMPLE_INTERVAL_MS = 300;
 constexpr uint32_t ECHO_TIMEOUT_US = 30000;
 constexpr int STOP_DISTANCE_CM = 50;
 constexpr int CAUTION_DISTANCE_CM = 100;
-constexpr int MAX_VALID_CM = 400;     // HC-SR04 useful range
-constexpr int INVALID_READING = -1;   // timeout / out of range: NEVER treated as clear
+constexpr int MAX_VALID_CM = 400;
+constexpr int INVALID_READING = -1;
 
-LiquidCrystal lcd(Pins::lcdRs, Pins::lcdEnable, Pins::lcdD4,
-                  Pins::lcdD5, Pins::lcdD6, Pins::lcdD7);
+constexpr uint8_t LCD_I2C_ADDRESS = 0x27;
+LiquidCrystal_I2C lcd(LCD_I2C_ADDRESS, 16, 2);
 
 uint32_t lastSampleAt = 0;
 
@@ -35,14 +32,10 @@ int readDistanceCm() {
   digitalWrite(Pins::trig, LOW);
 
   const uint32_t duration = pulseIn(Pins::echo, HIGH, ECHO_TIMEOUT_US);
-  if (duration == 0) {
-    return INVALID_READING;
-  }
+  if (duration == 0) return INVALID_READING;
 
   const int distance = static_cast<int>(duration * 0.0343f / 2.0f);
-  if (distance <= 0 || distance > MAX_VALID_CM) {
-    return INVALID_READING;
-  }
+  if (distance <= 0 || distance > MAX_VALID_CM) return INVALID_READING;
   return distance;
 }
 
@@ -59,7 +52,6 @@ void updateDisplay(int distanceCm) {
 
   lcd.setCursor(0, 1);
   if (distanceCm == INVALID_READING) {
-    // Unknown is not safe: warn instead of showing "clear".
     lcd.print("Sensor error!    ");
     tone(Pins::buzzer, 500, 100);
   } else if (distanceCm < STOP_DISTANCE_CM) {
@@ -81,7 +73,9 @@ void setup() {
   digitalWrite(Pins::trig, LOW);
 
   Serial.begin(SERIAL_BAUD);
-  lcd.begin(16, 2);
+  Wire.begin(Pins::lcdSda, Pins::lcdScl);
+  lcd.init();
+  lcd.backlight();
   lcd.clear();
   lcd.setCursor(0, 0);
   lcd.print("Indoor Nav ESP32");
@@ -101,9 +95,8 @@ void loop() {
   const int distanceCm = readDistanceCm();
   updateDisplay(distanceCm);
 
-  // Bridge protocol: one line per sample. A valid reading is a plain integer
-  // (cm). A failed reading is the word ERR, which the bridge ignores, so an
-  // invalid measurement is never forwarded to the backend as a clear path.
+  // Serial protocol for the existing RFC2217 host bridge.
+  // ERR is deliberately not a valid distance and is never forwarded as clear.
   if (distanceCm == INVALID_READING) {
     Serial.println("ERR");
   } else {
