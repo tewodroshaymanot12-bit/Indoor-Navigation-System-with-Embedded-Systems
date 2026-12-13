@@ -235,5 +235,73 @@ class SafetyBoundaries(unittest.TestCase):
             self.assertEqual(self.c.get(url).status_code, 200, url)
 
 
+class ObstacleReportingToThePhone(unittest.TestCase):
+    """What the Android app is told about obstacles. The app speaks exactly this, so it must never say 'clear'
+    on missing, stale or invalid data."""
+
+    def setUp(self):
+        self.app, self.c, self.s, self.clock = make()
+        self.c.get("/obstacle/300")
+        self.c.get("/phone/start/F0-101?from=F0-ENT")
+
+    def state(self):
+        self.s.tick(0.1)
+        return self.c.get("/state").get_json()
+
+    def pose_answer(self):
+        return self.c.get("/phone/pose?x=4.5&y=0.5&floor=0").get_json()
+
+    def test_fresh_valid_far_reading_is_the_only_way_to_get_path_clear_true(self):
+        st = self.state()
+        self.assertIs(st["path_clear"], True)
+        self.assertIs(self.pose_answer()["path_clear"], True)
+
+    def test_close_obstacle_reaches_the_phone_as_false_with_an_alert(self):
+        self.c.get("/obstacle/80")
+        st = self.state()
+        self.assertIs(st["path_clear"], False)
+        self.assertIn("Careful", st["alert"])
+        self.c.get("/obstacle/15")
+        st = self.state()
+        self.assertIs(st["path_clear"], False)
+        self.assertIn("STOP", st["alert"])
+        self.assertIs(self.pose_answer()["path_clear"], False)
+
+    def test_invalid_readings_never_become_clear(self):
+        for bad in ("ERR", "abc", "-5", "nan", "inf", "99999"):
+            self.clock.t += 0.5
+            self.c.get("/obstacle/" + bad)
+            self.clock.t += 6                                  # past the 5 s timeout: the last good reading is old
+            st = self.state()
+            self.assertIsNot(st["path_clear"], True, bad)
+            self.assertIn("path unknown", st["alert"], bad)
+            self.c.get("/obstacle/300")                        # recover for the next bad value
+
+    def test_stale_after_an_obstacle_is_unknown_not_clear_and_not_a_stale_stop(self):
+        self.c.get("/obstacle/20")
+        self.assertIs(self.state()["path_clear"], False)
+        self.clock.t += 60
+        st = self.state()
+        self.assertIsNone(st["path_clear"])
+        self.assertIn("path unknown", st["alert"])
+        self.assertNotIn("STOP", st["alert"])
+
+    def test_no_clear_message_is_produced_while_the_sensor_is_unknown(self):
+        self.clock.t += 60                                     # sensor goes silent
+        for _ in range(30):
+            self.clock.t += 0.5
+            self.s.tick(0.5)
+        st = self.c.get("/state").get_json()
+        self.assertIsNone(st["path_clear"])
+        self.assertFalse(any("clear" in m["text"].lower() for m in st["messages"][-5:]
+                             if m["id"] > 2), st["messages"][-5:])
+
+    def test_state_has_every_field_the_app_reads(self):
+        st = self.state()
+        for k in ("msg_id", "message", "alert", "nav_state", "position", "floor_label", "progress", "path_clear",
+                  "sensor_status", "external", "location", "route_id"):
+            self.assertIn(k, st)
+
+
 if __name__ == "__main__":
     unittest.main()

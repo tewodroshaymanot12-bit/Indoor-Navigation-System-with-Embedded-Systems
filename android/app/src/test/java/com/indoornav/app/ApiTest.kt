@@ -76,4 +76,24 @@ class ParsersTest {
         val exits = Categories.placesFor(Categories.ALL.first { it.label == "Exits" }, p)
         assertTrue(exits.any { it.type == "exit" })
     }
+
+    @Test fun pathClearIsTriStateAndMissingMeansUnknown() {
+        fun json(extra: String) =
+            """{"msg_id":1,"message":"m","alert":"","nav_state":"walking","position":{"x":1,"y":2,"floor":0},""" +
+                """"floor_label":"Floor 1","progress":{"percent":10.0,"current_step":"Go"}$extra}"""
+        assertEquals(true, Parsers.state(json(""","path_clear":true""")).pathClear)
+        assertEquals(false, Parsers.state(json(""","path_clear":false""")).pathClear)
+        assertNull(Parsers.state(json(""","path_clear":null""")).pathClear)
+        assertNull(Parsers.state(json("")).pathClear)
+    }
+
+    @Test fun realBackendStateGivesUnknownPathWithoutASensor() {
+        val s = Parsers.state(Fixtures.read("state.json"))
+        assertNull(s.pathClear)                       // the fixture was captured with no sensor connected
+        assertTrue(s.alert.contains("path unknown"))
+        assertEquals("no_sensor", s.sensorStatus)
+        assertTrue(s.routeId > 0)
+        assertTrue(s.location.isNotEmpty())
+        assertTrue(s.currentStep.isNotEmpty())
+    }
 }

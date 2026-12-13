@@ -1,6 +1,7 @@
 package com.indoornav.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -46,5 +47,32 @@ class HeadingMathTest {
         assertEquals(90.0, HeadingMath.initialRouteHeadingDeg(pts)!!, eps)
         assertNull(HeadingMath.initialRouteHeadingDeg(listOf(PlacePoint(0.0, 0.0, 0))))
         assertNotNull(HeadingMath.initialRouteHeadingDeg(listOf(PlacePoint(0.0, 0.0, 0), PlacePoint(1.0, 0.0, 0))))
+    }
+}
+
+class HeadingFilterAndRouteTest {
+    @Test fun filterAveragesAcrossNorthNotThroughSouth() {
+        val f = HeadingFilter(alpha = 0.5)
+        f.update(350.0)
+        val v = f.update(10.0)
+        assertTrue("v=$v", v < 5.0 || v > 355.0)
+    }
+
+    @Test fun filterConvergesToASteadyValue() {
+        val f = HeadingFilter(alpha = 0.3)
+        var v = 0.0
+        repeat(40) { v = f.update(120.0) }
+        assertEquals(120.0, v, 1e-6)
+    }
+
+    @Test fun segmentHeadingPicksTheNearestSegmentOnTheSameFloor() {
+        val pts = listOf(
+            PlacePoint(0.0, 0.0, 0), PlacePoint(10.0, 0.0, 0), PlacePoint(10.0, 10.0, 0),
+            PlacePoint(10.0, 10.0, 1), PlacePoint(0.0, 10.0, 1),
+        )
+        assertEquals(0.0, HeadingMath.segmentHeadingAt(pts, 5.0, 0.5, 0)!!, 1e-6)
+        assertEquals(90.0, HeadingMath.segmentHeadingAt(pts, 10.4, 6.0, 0)!!, 1e-6)
+        assertEquals(180.0, HeadingMath.segmentHeadingAt(pts, 4.0, 10.0, 1)!!, 1e-6)
+        assertNull(HeadingMath.segmentHeadingAt(pts, 5.0, 8.0, 0))
     }
 }

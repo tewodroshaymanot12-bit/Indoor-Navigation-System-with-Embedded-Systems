@@ -6,13 +6,14 @@
 
     <TextView
         android:id="@+id/tvStatus"
+        android:accessibilityLiveRegion="polite"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#1F2937"
         android:padding="10dp"
         android:text="Not connected"
         android:textColor="#FFFFFF"
-        android:textSize="15sp" />
+        android:textSize="18sp" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -32,6 +33,7 @@
 
                 <EditText
                     android:id="@+id/etServer"
+                    android:contentDescription="Server address"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -47,22 +49,28 @@
             </LinearLayout>
 
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Building" />
-            <Spinner android:id="@+id/spBuilding" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Spinner android:id="@+id/spBuilding"
+ android:contentDescription="Building" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Floor of your starting point" />
-            <Spinner android:id="@+id/spFloor" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Spinner android:id="@+id/spFloor"
+ android:contentDescription="Floor of your starting point" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Starting location" />
-            <Spinner android:id="@+id/spStart" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Spinner android:id="@+id/spStart"
+ android:contentDescription="Starting location" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Destination type" />
-            <Spinner android:id="@+id/spCategory" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Spinner android:id="@+id/spCategory"
+ android:contentDescription="Destination type" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Destination" />
-            <Spinner android:id="@+id/spDest" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Spinner android:id="@+id/spDest"
+ android:contentDescription="Destination" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Route type" />
-            <Spinner android:id="@+id/spMode" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <Spinner android:id="@+id/spMode"
+ android:contentDescription="Route type" android:layout_width="match_parent" android:layout_height="wrap_content" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -89,25 +97,37 @@
                     android:text="Voice" />
             </LinearLayout>
 
-            <Button android:id="@+id/btnStartLive" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Start walking (phone sensors)" />
-            <Button android:id="@+id/btnAlign" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Align heading (face along the route first)" />
+            <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnStartLive" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Start walking (phone sensors)" />
+            <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnAlign" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Align heading (face along the route first)" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <Button android:id="@+id/btnFloorDown" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="I am one floor down" />
-                <Button android:id="@+id/btnFloorUp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="I am one floor up" />
+                <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnFloorDown" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="I am one floor down" />
+                <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnFloorUp" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="I am one floor up" />
             </LinearLayout>
 
-            <Button android:id="@+id/btnStartDemo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Start DEMO (simulated walking, no sensors)" />
-            <Button android:id="@+id/btnStop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stop" />
+            <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnConfirmFloor" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Confirm new floor (I have arrived)" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnRepeat" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Repeat instruction" />
+                <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnWhere" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Where am I" />
+            </LinearLayout>
+
+            <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnStartDemo" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Start DEMO (simulated walking, no sensors)" />
+            <Button android:minHeight="56dp" android:textSize="17sp" android:id="@+id/btnStop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Stop" />
         </LinearLayout>
     </ScrollView>
 
     <WebView
         android:id="@+id/webView"
+        android:contentDescription="3D building view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1.2" />

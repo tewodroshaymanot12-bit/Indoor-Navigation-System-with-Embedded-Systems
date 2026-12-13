@@ -102,6 +102,10 @@ object Parsers {
             percent = progress?.optDouble("percent", 0.0) ?: 0.0,
             sensorStatus = str(o, "sensor_status"),
             external = o.optBoolean("external", false),
+            pathClear = if (!o.has("path_clear") || o.isNull("path_clear")) null else o.getBoolean("path_clear"),
+            location = str(o, "location"),
+            currentStep = if (progress == null) "" else str(progress, "current_step"),
+            routeId = o.optLong("route_id", 0L),
         )
     }
 }
