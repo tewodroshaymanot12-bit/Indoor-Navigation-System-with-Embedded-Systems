@@ -11,7 +11,7 @@
   const STATE_LABEL = {
     idle: "Ready", walking: "Walking", waiting_elevator: "Waiting for the elevator", riding_elevator: "In the elevator",
     on_stairs: "On the stairs", paused: "Paused", obstacle_stop: "Obstacle: stopped", blocked_waiting: "Path blocked: waiting",
-    arrived: "Arrived",
+    arrived: "Arrived", sensor_stop: "Stopped: sensor not responding",
   };
   const ROUTE_ACTIVE = [0.10, 0.58, 1.0], ROUTE_DONE = [0.60, 0.68, 0.78], ROUTE_PREVIEW = [1.0, 0.72, 0.12];
   const INTO = { N: [0, -1], S: [0, 1], W: [1, 0], E: [-1, 0] };
@@ -437,7 +437,7 @@
   function personRoomName(s) { return s.location || ""; }
   function updatePanel(s, prev) {
     const ns = s.nav_state, active = s.walking || ns === "paused" || ns === "obstacle_stop" || ns === "blocked_waiting" ||
-      ns === "waiting_elevator" || ns === "riding_elevator" || ns === "on_stairs";
+      ns === "waiting_elevator" || ns === "riding_elevator" || ns === "on_stairs" || ns === "sensor_stop";
     $("stateTxt").textContent = STATE_LABEL[ns] || ns;
     $("floorTxt").textContent = s.floor_label || ("Floor " + (s.floor_number || 1));
     const pr = s.progress;
@@ -458,7 +458,18 @@
     if (!active && !S.fromTouched && s.location_id && $("selFrom").value !== s.location_id) $("selFrom").value = s.location_id;
     const did = destId(s); if (active && did && $("selTo").value !== did) $("selTo").value = did;
     if (active && s.mode) markMode(s.mode);
-    $("obsTxt").textContent = "Obstacle sensor: " + s.obstacle_cm + " cm" + (s.alert ? "  -  " + s.alert : "");
+    // Sensor safety: an old reading must never look like "clear". Show what the backend really knows.
+    const sensorDown = s.sensor_status === "stale" || s.sensor_status === "no_sensor";
+    const banner = $("sensorBanner");
+    if (ns === "sensor_stop") {
+      banner.textContent = s.sensor_status === "no_sensor" ? "STOPPED: obstacle sensor not connected. Wait." : "STOPPED: obstacle sensor not responding. Wait.";
+      banner.className = "sensor-banner"; banner.hidden = false;
+    } else if (sensorDown) {
+      banner.textContent = s.sensor_status === "no_sensor" ? "Obstacle sensor not connected: path unknown." : "Obstacle sensor not responding: path unknown.";
+      banner.className = "sensor-banner warn"; banner.hidden = false;
+    } else { banner.hidden = true; }
+    $("obsTxt").textContent = sensorDown ? "Obstacle sensor: no fresh reading (path unknown)"
+      : "Obstacle sensor: " + s.obstacle_cm + " cm" + (s.alert ? "  -  " + s.alert : "");
     const bl = s.blocked || [];
     $("blockTxt").textContent = bl.length ? "Blocked: " + bl.map((b) => "Floor " + (b.floor + 1) + " (" + b.reason + ")").filter((v, i, a) => a.indexOf(v) === i).join(", ") : "No blocked corridors.";
     if (prev && prev.walking && !s.walking && ns === "arrived") toast("Arrived");

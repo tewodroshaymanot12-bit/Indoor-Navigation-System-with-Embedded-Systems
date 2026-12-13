@@ -53,9 +53,52 @@ The adapter reads lines from `rfc2217://localhost:4000` at 9600 baud and forward
 
 **Sensor errors:** the firmware displays a warning, beeps, and prints `ERR`. The serial adapter ignores invalid lines. With the strict navigation backend, the last valid reading therefore becomes stale after the configured sensor timeout (5 seconds by default), and navigation stops. This is timeout-based fail-safe behavior, not an immediate error notification.
 
-## Browser-based Wokwi and local Flask
+## Browser-based Wokwi (wokwi.com) and the Flask backend
 
-The browser simulator's public Wi-Fi gateway can reach internet services but cannot reach your computer's localhost. Wokwi documents `host.wokwi.internal` for reaching a local service when the Private IoT Gateway is enabled; that gateway is a paid feature. The current firmware does not yet implement this Wi-Fi HTTP transport, and browser-to-Flask integration is not claimed as tested. See the official guide: https://docs.wokwi.com/guides/esp32-wifi
+The browser simulator is **not** Wokwi for VS Code. The RFC2217 port and `wokwi/bridge.py` above do **not** work with it, and `localhost` is not reachable from it. The public Wi-Fi gateway (`Wokwi-GUEST`) can only reach internet services. Two routes are possible; **neither has been tested end to end in a live Wokwi session** (see "What is tested" below).
+
+| Route | What you need | Notes |
+| --- | --- | --- |
+| A. Private IoT Gateway | A Wokwi plan that includes the Private Gateway (paid), the `wokwigw` program running on your PC, Flask running on that PC | The ESP32 reaches your PC as `http://host.wokwi.internal:5000`. Plain HTTP stays on your machine. Docs: https://docs.wokwi.com/guides/esp32-wifi |
+| B. Public HTTPS backend | The backend deployed somewhere with a valid HTTPS certificate, `NAV_DEVICE_TOKEN` set, and the server's root CA compiled into the firmware (`NAV_ROOT_CA`) | The firmware refuses `https://` URLs without a CA (no insecure TLS). Do not expose the backend without the token. |
+
+### WiFi firmware (`esp32dev_wifi` environment)
+
+`-DNAV_USE_WIFI=1` makes the ESP32 call, about twice a second:
+
+1. `GET <server>/obstacle/<cm>` for every **valid** measurement. A failed measurement (`ERR`) is never sent, so the backend's sensor-freshness check stops the person after the timeout.
+2. `GET <server>/device/text`, four plain lines: LCD line 1, LCD line 2, beep code, message id.
+
+Local rules in the firmware always win: under 50 cm it shows `STOP! Obstacle` and sounds the alarm; a failed measurement shows `Sensor error!`; if no instruction arrived for 5 s it shows `NO NAV LINK` and plays no turn beeps. The network runs in its own task so a dead network cannot delay these warnings.
+
+Beep codes: `left` (one beep), `right` (two), `arrive` (rising three), `warn`, `emergency` (repeat while the state lasts).
+
+### Secrets
+
+Never commit a token. Set `NAV_DEVICE_TOKEN` in the backend's environment and give the same value to the firmware **at build time**:
+
+```powershell
+$env:NAV_DEVICE_TOKEN = "choose-a-long-random-value"
+python navigation.py                      # backend reads NAV_DEVICE_TOKEN
+pio run -d wokwi -e esp32dev_wifi         # firmware gets it from the same variable
+```
+
+In the browser editor, put the value only in a **private** Wokwi project; anyone who can open a shared project can read it. When the token is set, the backend answers `401` to `/obstacle` and `/device*` without the `X-Device-Token` header. If it is not set, those endpoints stay open as before (the original Proteus bridge sends no token), so only use that on a trusted network.
+
+### Using the browser editor
+
+Create an ESP32 project at wokwi.com, import `diagram.json`, paste `src/main.cpp` as `sketch.ino`, add `#define NAV_USE_WIFI 1` (and optionally `#define NAV_SERVER_URL "..."`, `#define NAV_DEVICE_TOKEN "..."`) above the first `#include`, and put `LiquidCrystal I2C` in `libraries.txt`.
+
+### What is tested
+
+| Item | Status |
+| --- | --- |
+| Both firmware environments compile (`esp32dev`, `esp32dev_wifi`) | GitHub Actions |
+| `/obstacle`, `/device`, `/device/text`, token, strict sensor safety over real HTTP, with a Python stand-in for the cane (`test_integration.py`) | automated, passes |
+| Wokwi serial bridge into the live backend | automated, passes (Python only) |
+| The compiled firmware talking to the backend inside a live Wokwi simulation | **not tested** |
+| Private Gateway or public HTTPS route | **not tested** |
+| Physical ESP32, real HC-SR04, real LCD and buzzer | **not tested** |
 
 ## Tests
 
@@ -73,3 +116,7 @@ For the original Proteus/AT89C51 hardware on a Windows COM port, continue using 
 The ESP32 samples the ultrasonic sensor every 300 ms, displays distance and warning text, and outputs one integer distance per line (or `ERR` for an invalid measurement). Below 50 cm it displays STOP and sounds the buzzer; below 100 cm it displays caution.
 
 This adds an ESP32 sensor/controller simulation and serial adapter. It does not replace the route graph, navigation algorithms, or mobile application. Live Wokwi simulation, serial forwarding, and physical hardware remain separate integration tests.
+
+## Sensor safety (strict by default)
+
+`navigation.py` requires a fresh valid sensor reading before anyone moves. With no reading, or readings stopped for longer than `NAV_SENSOR_TIMEOUT` (5 s by default), the simulated person stops; it resumes only after a fresh valid reading. `ERR` and invalid values never count as a clear path. `NAV_SENSOR_REQUIRED=0` turns strict mode off for development and testing only.

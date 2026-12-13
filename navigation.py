@@ -13,16 +13,20 @@ Existing endpoints (same names, same answers as before, with extra fields added)
   /places  /state  /move/<place>  /obstacle/<cm>  /route/<dest>  /walk/<dest>  /stop
 New endpoints:
   /health /building /options/<dest> /navigation /pause /resume /reset /recalculate
-  /block /unblock /blocks /position /speed /sensor
+  /block /unblock /blocks /position /speed /sensor /device /device/text
 Optional query parameters:  via=auto|stairs|elevator|accessible   from=<place>
 
 Safety: strict sensor mode is ON by default. Navigation does not move until a fresh valid /obstacle reading has
 arrived, stops when readings go stale (NAV_SENSOR_TIMEOUT, default 5 s) and resumes only after fresh valid ones.
 NAV_SENSOR_REQUIRED=0 turns this off for development/testing only.
 
+Device: /device (JSON) and /device/text (4 plain lines) tell the cane's LCD and buzzer what to show. With
+NAV_DEVICE_TOKEN set, /obstacle and /device* require the header X-Device-Token.
+
 Every answer is JSON with "ok": true or false. Errors also carry "error" and an HTTP status
 (400 bad request, 404 unknown thing, 409 not possible now, 500 server problem).
 """
+import hmac
 import os
 import sys
 import threading
@@ -35,12 +39,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from nav_engine import Building, NavEngine          # noqa: E402
 from nav_session import ApiError, NavSession        # noqa: E402
+from device_display import build_device_view, to_text   # noqa: E402
 from sensor import DEFAULT_TIMEOUT_S, SensorMonitor, parse_required   # noqa: E402
 
 DEFAULT_BUILDING = os.path.join(HERE, "building_sample.json")
 
 
-def make_app(building_path=None, speed=1.0, sensor_timeout=None, sensor_required=None, clock=None):
+def make_app(building_path=None, speed=1.0, sensor_timeout=None, sensor_required=None, clock=None, device_token=None):
     building = Building.load(building_path or os.environ.get("NAV_BUILDING", DEFAULT_BUILDING))
     problems = building.validate()
     if problems:
@@ -55,6 +60,20 @@ def make_app(building_path=None, speed=1.0, sensor_timeout=None, sensor_required
     session = NavSession(NavEngine(building), speed=speed, sensor=monitor)
     app = Flask(__name__)
     app.session = session
+
+    # Optional shared secret for the cane (ESP32): when NAV_DEVICE_TOKEN is set, /obstacle and /device* need the
+    # header X-Device-Token. Unset (default) = open, exactly like before (the original Proteus bridge sends none).
+    if device_token is None:
+        device_token = os.environ.get("NAV_DEVICE_TOKEN") or None
+    app.device_token_required = bool(device_token)
+
+    @app.before_request
+    def check_device_token():
+        if device_token and (request.path.startswith("/obstacle/") or request.path.startswith("/device")):
+            sent = request.headers.get("X-Device-Token", "")
+            if not hmac.compare_digest(sent.encode("utf-8"), device_token.encode("utf-8")):
+                return jsonify({"ok": False, "error": "device token required"}), 401
+        return None
 
     # ---------------------------------------------------------------- common answers
     def ok(**kw):
@@ -142,6 +161,19 @@ def make_app(building_path=None, speed=1.0, sensor_timeout=None, sensor_required
         s = session.state()
         return ok(obstacle_cm=s["obstacle_cm"], alert=s["alert"], nav_state=s["nav_state"],
                   sensor_status=s["sensor_status"], path_clear=s["path_clear"])
+
+    @app.route("/device")
+    def device():
+        """Read-only: what the cane's LCD and buzzer should show now."""
+        view = build_device_view(session.state())
+        return ok(**view)
+
+    @app.route("/device/text")
+    def device_text():
+        """Same as /device as 4 plain-text lines for the ESP32: LCD line 1, LCD line 2, beep code, message id."""
+        resp = app.response_class(to_text(build_device_view(session.state())), mimetype="text/plain")
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @app.route("/sensor")
     def sensor_status():

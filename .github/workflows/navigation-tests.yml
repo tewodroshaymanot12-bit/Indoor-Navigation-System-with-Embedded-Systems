@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "*.py"
+      - "wokwi/bridge.py"
       - "building_sample.json"
       - "tools/**"
       - "viewer/**"
@@ -11,6 +12,7 @@ on:
   pull_request:
     paths:
       - "*.py"
+      - "wokwi/bridge.py"
       - "building_sample.json"
       - "tools/**"
       - "viewer/**"
@@ -30,10 +32,10 @@ jobs:
           python-version: "3.x"
 
       - name: Install dependencies
-        run: python -m pip install flask
+        run: python -m pip install flask requests
 
-      - name: Run navigation engine, server and sensor tests (111 tests)
-        run: python -m unittest -v test_nav_engine test_nav_server test_nav_sensor
+      - name: Run navigation, device and end-to-end tests
+        run: python -m unittest -v test_nav_engine test_nav_server test_nav_sensor test_nav_device test_integration
 
       - name: Backend starts and answers /health and /obstacle
         run: |
