@@ -7,6 +7,9 @@
   const { V, MeshBuilder, Renderer } = GL3;
   const $ = (id) => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
+  // ?embed=1 : used inside the Android app. The app has its own controls and speaks with Android TTS, so the viewer
+  // shows only the 3D scene (no side panel, no browser speech).
+  if (qs.get("embed") === "1") document.body.classList.add("embed");
   const BASE = qs.get("server") || (location.protocol === "file:" ? "http://127.0.0.1:5000" : "");
   const STATE_LABEL = {
     idle: "Ready", walking: "Walking", waiting_elevator: "Waiting for the elevator", riding_elevator: "In the elevator",
