@@ -13,6 +13,7 @@ Indoor navigation for visually impaired people: a multi-floor building graph, Di
 | 3D viewer | `viewer/` | Open `http://<server>:5000/viewer/` |
 | ESP32 + Wokwi | `wokwi/` | Firmware, circuit, serial bridge, see `wokwi/README.md` |
 | Android phone app | `android/` | Kotlin app: pick start/destination, walk with phone sensors or run the demo, spoken guidance. See `android/README.md` |
+| Localization notes | `docs/BLE_LOCALIZATION.md` | BLE/other options: investigation only, nothing implemented |
 | Original hardware (preserved) | `Indoor Navigation.pdsprj`, `navigation_cane.hex`, `uart_test.hex`, `bridge.py`, `navigation_legacy.py` | AT89C51 + Proteus, unchanged |
 
 Not in this repository: the old phone page (`index.html`). Camera/ARCore tracking and BLE beacons are **not** implemented.
@@ -48,3 +49,16 @@ python wokwi/test_bridge.py
 ```
 
 GitHub Actions runs these (plus `android-build.yml`: Kotlin unit tests and the debug APK), checks both backends start, and compiles the ESP32 firmware (serial and WiFi variants). Automated tests use a Python stand-in for the cane; a live Wokwi run and physical hardware are manual tests that have **not** been performed.
+
+
+## Status: implemented, simulated, still needing physical tests
+
+| Area | Implemented and automatically tested | Simulated only | Needs physical testing (NOT done) |
+| --- | --- | --- | --- |
+| Routing, multi-floor, 3D viewer | Python tests, headless-browser state check | | Looking at it on a phone screen |
+| Obstacle safety (strict) | Backend tests: missing/stale/invalid never "clear"; Kotlin tests: app never says clear | Python stand-in for the cane | Real HC-SR04 + ESP32, live Wokwi, WiFi mode on real hardware |
+| Android app | Compiles, unit tests and APK build in CI | Demo mode (simulated walker) | Install and run on a real phone, TTS voices, vibration, TalkBack |
+| Phone positioning | Maths unit-tested with synthetic data | | Step counting accuracy, compass drift, floor confirmation while really walking |
+| BLE / camera tracking | | | Not implemented |
+
+The project is **not** end-to-end verified: no physical phone or hardware test has been done.
