@@ -84,3 +84,6 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--mut);font-size:12.5px}
 
 .sensor-banner { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: #b3261e; color: #fff; font-weight: 600; font-size: 14px; }
 .sensor-banner.warn { background: #b26a00; }
+
+body.embed #panel{display:none}
+body.embed #app{grid-template-columns:1fr}

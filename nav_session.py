@@ -19,7 +19,7 @@ import math
 import threading
 from collections import deque
 
-from nav_engine import MODES, NavError, VERTICAL
+from nav_engine import MODES, NavError, VERTICAL, _seg_dist
 from sensor import SensorError, SensorMonitor
 
 OBSTACLE_STOP_CM = 50          # below this: "STOP! Obstacle very close"
@@ -28,6 +28,8 @@ BLOCK_AFTER_S = 3.0            # an obstacle this long blocks the corridor piece
 CAREFUL_SPEED_FACTOR = 0.5     # the person slows down in the "careful" zone
 IMPROVE_BY_S = 3.0             # switch to a new route only if it is at least this much faster
 SHORT_STEP_M = 3.0             # very short steps are spoken together with the next one
+ARRIVE_RADIUS_M = 1.5          # a phone position this close to the end of the route counts as arrived
+OFF_ROUTE_UPDATES = 3          # phone positions in a row off the route before a new route is calculated
 
 
 class ApiError(Exception):
@@ -91,6 +93,9 @@ class NavSession:
         self.auto_blocked = set()
         self.pending_recalc = None
         self._last_state = "idle"
+        self.external = False             # True: a real person (phone) supplies the position, nothing is simulated
+        self.off_count = 0
+        self.pose_info = None             # last raw position estimate sent by the phone
 
     def _check_mode(self, mode):
         if mode not in MODES:
@@ -377,6 +382,14 @@ class NavSession:
             if dt <= 0:
                 return
             self.sim_time += dt
+            if self.external:
+                # A real person walks. Nothing is moved here and nobody is "stopped" for a missing sensor: the
+                # state just says the path is unknown (see state()). A real obstacle sensor, if connected, still
+                # produces the usual stop / re-route handling.
+                self.sensor_stop = False
+                if self.nav_active and not self.paused:
+                    self._update_obstacle(dt)
+                return
             if self._update_sensor():                  # path unknown: no walking, and the old reading is not used
                 return
             self._update_obstacle(dt)
@@ -394,12 +407,15 @@ class NavSession:
             self._after_move()
 
     # ------------------------------------------------------------------ commands
-    def start(self, dest, mode="auto", start=None):
+    def start(self, dest, mode="auto", start=None, external=False):
         with self.lock:
             self._check_mode(mode)
             if start:
                 self._teleport_to(start, say=False)
             self._end_navigation()
+            self.external = bool(external)       # the simulated walker (default) stays strict about the sensor
+            self.off_count = 0
+            self.pose_info = None
             if self.pos["state"] in ("riding_elevator", "on_stairs"):
                 self.pos["state"] = "idle"
             try:
@@ -465,6 +481,59 @@ class NavSession:
                 self._check_mode(mode)
                 self.mode = mode
             self._recalculate("manual", force=True)
+
+    def _project_external(self, x, y, floor):
+        """Closest point of the route to a real position: (distance_m, time_s on the route). Unlike
+        Route.project, a lift or stairs segment seen from its ARRIVAL floor maps to the END of the ride."""
+        best = (float("inf"), 0.0)
+        for seg in self.route.segments:
+            if seg["type"] in VERTICAL:
+                if floor in (seg["f0"], seg["f1"]):
+                    d = math.hypot(x - seg["x0"], y - seg["y0"])
+                    if d < best[0]:
+                        arrival = floor == seg["f1"] and seg["f0"] != seg["f1"]
+                        t = seg["t0"] + seg["wait_s"] + (seg["move_s"] if arrival else 0.0)
+                        best = (d, t)
+            elif seg["f0"] == floor:
+                d, t = _seg_dist(x, y, seg["x0"], seg["y0"], seg["x1"], seg["y1"])
+                if d < best[0]:
+                    best = (d, seg["t0"] + seg["wait_s"] + t * seg["move_s"])
+        return best
+
+    def follow(self, x, y, floor, heading=None, source="phone"):
+        """A real person's estimated position (phone). Progress along the route and the spoken steps follow the
+        person; the route is only recalculated after OFF_ROUTE_UPDATES consecutive off-route positions."""
+        with self.lock:
+            if floor not in self.b.floors:
+                raise ApiError(400, "Unknown floor")
+            if self.nav_active and not self.external:
+                raise ApiError(409, "A simulated walk is running. Start phone navigation with /phone/start/<dest>")
+            self.pose_info = {"x": round(float(x), 2), "y": round(float(y), 2), "floor": floor,
+                              "heading": None if heading is None else round(float(heading), 1),
+                              "source": str(source)[:20], "sim_time": round(self.sim_time, 2)}
+            if not self.nav_active:
+                self.set_position(x, y, floor, say=False)
+                if heading is not None:
+                    self.pos["heading"] = float(heading)
+                return
+            if self.paused or self.blocked_waiting:
+                return
+            d, t = self._project_external(x, y, floor)
+            if d <= self.e.off_route_m:
+                self.off_count = 0
+                self.lead = None
+                if (self.route.time_s - t) * self.e.walk_speed <= ARRIVE_RADIUS_M:
+                    t = self.route.time_s                      # within the arrival radius of the destination
+                self.route_t = t
+                self._refresh_pos()
+                if heading is not None:
+                    self.pos["heading"] = float(heading)
+                self._after_move()
+                return
+            self.off_count += 1
+            if self.off_count >= OFF_ROUTE_UPDATES:
+                self.off_count = 0
+                self.set_position(x, y, floor, say=False)         # off the route: new route from here
 
     def _teleport_to(self, ref, say=True):
         try:
@@ -657,4 +726,6 @@ class NavSession:
                 "speed": self.speed, "sim_time": round(self.sim_time, 2),
                 # --- sensor freshness (never "clear" unless a fresh reading says so) ---
                 "sensor": sensor, "sensor_status": sensor["status"], "path_clear": sensor["path_clear"],
+                # --- phone positioning (external=True: a real person supplies the position) ---
+                "external": self.external, "pose": self.pose_info,
             }

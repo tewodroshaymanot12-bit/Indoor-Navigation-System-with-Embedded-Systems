@@ -12,9 +12,10 @@ Indoor navigation for visually impaired people: a multi-floor building graph, Di
 | Web API | `navigation.py` | Port 5000; see the docstring for every endpoint |
 | 3D viewer | `viewer/` | Open `http://<server>:5000/viewer/` |
 | ESP32 + Wokwi | `wokwi/` | Firmware, circuit, serial bridge, see `wokwi/README.md` |
+| Android phone app | `android/` | Kotlin app: pick start/destination, walk with phone sensors or run the demo, spoken guidance. See `android/README.md` |
 | Original hardware (preserved) | `Indoor Navigation.pdsprj`, `navigation_cane.hex`, `uart_test.hex`, `bridge.py`, `navigation_legacy.py` | AT89C51 + Proteus, unchanged |
 
-Not in this repository: the phone page (`index.html`) and any Android/Kotlin application.
+Not in this repository: the old phone page (`index.html`). Camera/ARCore tracking and BLE beacons are **not** implemented.
 
 ## Run it
 
@@ -42,8 +43,8 @@ Strict sensor mode is on, so nothing moves until readings arrive. Send one by ha
 
 ```powershell
 python -m pip install flask requests
-python -m unittest test_nav_engine test_nav_server test_nav_sensor test_nav_device test_integration
+python -m unittest test_nav_engine test_nav_server test_nav_sensor test_nav_device test_integration test_nav_phone test_android_contract
 python wokwi/test_bridge.py
 ```
 
-GitHub Actions runs these, checks both backends start, and compiles the ESP32 firmware (serial and WiFi variants). Automated tests use a Python stand-in for the cane; a live Wokwi run and physical hardware are manual tests that have **not** been performed.
+GitHub Actions runs these (plus `android-build.yml`: Kotlin unit tests and the debug APK), checks both backends start, and compiles the ESP32 firmware (serial and WiFi variants). Automated tests use a Python stand-in for the cane; a live Wokwi run and physical hardware are manual tests that have **not** been performed.

@@ -14,6 +14,7 @@ Existing endpoints (same names, same answers as before, with extra fields added)
 New endpoints:
   /health /building /options/<dest> /navigation /pause /resume /reset /recalculate
   /block /unblock /blocks /position /speed /sensor /device /device/text
+  /buildings /phone/start/<dest> /phone/pose      (phone-driven navigation, see android/README.md)
 Optional query parameters:  via=auto|stairs|elevator|accessible   from=<place>
 
 Safety: strict sensor mode is ON by default. Navigation does not move until a fresh valid /obstacle reading has
@@ -27,6 +28,7 @@ Every answer is JSON with "ok": true or false. Errors also carry "error" and an 
 (400 bad request, 404 unknown thing, 409 not possible now, 500 server problem).
 """
 import hmac
+import math
 import os
 import sys
 import threading
@@ -188,6 +190,41 @@ def make_app(building_path=None, speed=1.0, sensor_timeout=None, sensor_required
     @app.route("/walk/<dest>", methods=BOTH)
     def walk(dest):
         return ok(**session.start(dest, via(), request.args.get("from")))
+
+    # ---------------------------------------------------------------- phone-driven navigation
+    # A real person walks holding the phone; the app sends its ESTIMATED position (dead reckoning, or the demo
+    # simulator). Python stays the navigation brain: it follows the person along the route and speaks the steps.
+    # The simulated walker (/walk) is separate and keeps its strict sensor rule.
+    @app.route("/buildings")
+    def buildings():
+        floors = [{"floor": f, "number": building.floor_number(f), "label": building.floor_label(f)}
+                  for f in sorted(building.floors)]
+        return ok(buildings=[{"id": "main", "name": building.name, "floors": floors}], selected="main")
+
+    @app.route("/phone/start/<dest>", methods=BOTH)
+    def phone_start(dest):
+        return ok(**session.start(dest, via(), request.args.get("from"), external=True))
+
+    @app.route("/phone/pose", methods=BOTH)
+    def phone_pose():
+        x, y = number("x"), number("y")
+        if not (math.isfinite(x) and math.isfinite(y)) or abs(x) > 1000 or abs(y) > 1000:
+            raise ApiError(400, "x and y must be finite numbers within 1000 m")
+        raw_heading = request.args.get("heading")
+        heading = None
+        if raw_heading is not None:
+            heading = number("heading")
+            if not math.isfinite(heading):
+                raise ApiError(400, "heading must be a finite number")
+        floor_value = number("floor", 0)
+        if not math.isfinite(floor_value) or floor_value != int(floor_value):
+            raise ApiError(400, "floor must be a whole number")
+        session.follow(x, y, int(floor_value), heading, request.args.get("source", "phone"))
+        st = session.state()
+        keep = ("location", "location_id", "floor", "floor_label", "floor_number", "position", "nav_state", "message",
+                "msg_id", "alert", "progress", "destination", "walking", "external", "sensor_status", "path_clear",
+                "route_id")
+        return ok(**{k: st[k] for k in keep})
 
     @app.route("/stop", methods=BOTH)
     def stop():
