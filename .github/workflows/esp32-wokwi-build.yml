@@ -35,4 +35,4 @@ jobs:
           python wokwi/test_bridge.py
 
       - name: Build ESP32 firmware
-        run: pio run -d wokwi
+        run: pio run -d wokwi -e esp32dev -e esp32dev_wifi
