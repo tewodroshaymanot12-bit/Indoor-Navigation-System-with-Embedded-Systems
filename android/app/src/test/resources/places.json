@@ -1,0 +1,398 @@
+{
+ "items": [
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-101",
+   "name": "Classroom 101",
+   "node": "N:F0-101",
+   "type": "classroom"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-102",
+   "name": "Classroom 102",
+   "node": "N:F0-102",
+   "type": "classroom"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-REC",
+   "name": "Reception",
+   "node": "N:F0-REC",
+   "type": "reception"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-103",
+   "name": "Classroom 103",
+   "node": "N:F0-103",
+   "type": "classroom"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-104",
+   "name": "Classroom 104",
+   "node": "N:F0-104",
+   "type": "classroom"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-105",
+   "name": "Office 105",
+   "node": "N:F0-105",
+   "type": "office"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-106",
+   "name": "Office 106",
+   "node": "N:F0-106",
+   "type": "office"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-107",
+   "name": "Computer Lab 107",
+   "node": "N:F0-107",
+   "type": "computer_lab"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-108",
+   "name": "Office 108",
+   "node": "N:F0-108",
+   "type": "office"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-STW",
+   "name": "West Stairs",
+   "node": "N:F0-STW",
+   "type": "stairwell"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-WC",
+   "name": "Restroom",
+   "node": "N:F0-WC",
+   "type": "restroom"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-ELA",
+   "name": "Elevator A",
+   "node": "N:F0-ELA",
+   "type": "elevator"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-ELB",
+   "name": "Elevator B",
+   "node": "N:F0-ELB",
+   "type": "elevator"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-STE",
+   "name": "East Stairs",
+   "node": "N:F0-STE",
+   "type": "stairwell"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-201",
+   "name": "Classroom 201",
+   "node": "N:F1-201",
+   "type": "classroom"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-LIB",
+   "name": "Library",
+   "node": "N:F1-LIB",
+   "type": "library"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-202",
+   "name": "Classroom 202",
+   "node": "N:F1-202",
+   "type": "classroom"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-203",
+   "name": "Classroom 203",
+   "node": "N:F1-203",
+   "type": "classroom"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-206",
+   "name": "Office 206",
+   "node": "N:F1-206",
+   "type": "office"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-204",
+   "name": "Classroom 204",
+   "node": "N:F1-204",
+   "type": "classroom"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-205",
+   "name": "Office 205",
+   "node": "N:F1-205",
+   "type": "office"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-STW",
+   "name": "West Stairs",
+   "node": "N:F1-STW",
+   "type": "stairwell"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-WC",
+   "name": "Restroom",
+   "node": "N:F1-WC",
+   "type": "restroom"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-ELA",
+   "name": "Elevator A",
+   "node": "N:F1-ELA",
+   "type": "elevator"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-ELB",
+   "name": "Elevator B",
+   "node": "N:F1-ELB",
+   "type": "elevator"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-STE",
+   "name": "East Stairs",
+   "node": "N:F1-STE",
+   "type": "stairwell"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-303",
+   "name": "Classroom 303",
+   "node": "N:F2-303",
+   "type": "classroom"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-304",
+   "name": "Classroom 304",
+   "node": "N:F2-304",
+   "type": "classroom"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-306",
+   "name": "Department Office 306",
+   "node": "N:F2-306",
+   "type": "office"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-307",
+   "name": "Seminar Room 307",
+   "node": "N:F2-307",
+   "type": "classroom"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-301",
+   "name": "Computer Lab 301",
+   "node": "N:F2-301",
+   "type": "computer_lab"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-302",
+   "name": "Computer Lab 302",
+   "node": "N:F2-302",
+   "type": "computer_lab"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-305",
+   "name": "Office 305",
+   "node": "N:F2-305",
+   "type": "office"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-STW",
+   "name": "West Stairs",
+   "node": "N:F2-STW",
+   "type": "stairwell"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-WC",
+   "name": "Restroom",
+   "node": "N:F2-WC",
+   "type": "restroom"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-ELA",
+   "name": "Elevator A",
+   "node": "N:F2-ELA",
+   "type": "elevator"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-ELB",
+   "name": "Elevator B",
+   "node": "N:F2-ELB",
+   "type": "elevator"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-STE",
+   "name": "East Stairs",
+   "node": "N:F2-STE",
+   "type": "stairwell"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-ENT",
+   "name": "Main Entrance",
+   "node": "ENT:F0",
+   "type": "entrance"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-EXW",
+   "name": "Emergency Exit West",
+   "node": "X:F0:W",
+   "type": "exit"
+  },
+  {
+   "floor": 0,
+   "floor_number": 1,
+   "id": "F0-EXE",
+   "name": "Emergency Exit East",
+   "node": "X:F0:E",
+   "type": "exit"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-EXW",
+   "name": "Emergency Exit West",
+   "node": "X:F1:W",
+   "type": "exit"
+  },
+  {
+   "floor": 1,
+   "floor_number": 2,
+   "id": "F1-EXE",
+   "name": "Emergency Exit East",
+   "node": "X:F1:E",
+   "type": "exit"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-EXW",
+   "name": "Emergency Exit West",
+   "node": "X:F2:W",
+   "type": "exit"
+  },
+  {
+   "floor": 2,
+   "floor_number": 3,
+   "id": "F2-EXE",
+   "name": "Emergency Exit East",
+   "node": "X:F2:E",
+   "type": "exit"
+  }
+ ],
+ "ok": true,
+ "places": [
+  "Classroom 101",
+  "Classroom 102",
+  "Reception",
+  "Classroom 103",
+  "Classroom 104",
+  "Office 105",
+  "Office 106",
+  "Computer Lab 107",
+  "Office 108",
+  "West Stairs",
+  "Restroom",
+  "Elevator A",
+  "Elevator B",
+  "East Stairs",
+  "Classroom 201",
+  "Library",
+  "Classroom 202",
+  "Classroom 203",
+  "Office 206",
+  "Classroom 204",
+  "Office 205",
+  "Classroom 303",
+  "Classroom 304",
+  "Department Office 306",
+  "Seminar Room 307",
+  "Computer Lab 301",
+  "Computer Lab 302",
+  "Office 305",
+  "Main Entrance",
+  "Emergency Exit West",
+  "Emergency Exit East"
+ ]
+}

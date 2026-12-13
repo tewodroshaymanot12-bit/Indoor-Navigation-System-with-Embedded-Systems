@@ -1,0 +1,37 @@
+{
+ "alert": "Obstacle sensor not responding: path unknown",
+ "destination": "Computer Lab 302",
+ "external": true,
+ "floor": 0,
+ "floor_label": "Floor 1",
+ "floor_number": 1,
+ "location": "Classroom 101",
+ "location_id": "F0-101",
+ "message": "Starting. Leave Classroom 101 and walk 6 meters",
+ "msg_id": 2,
+ "nav_state": "walking",
+ "ok": true,
+ "path_clear": null,
+ "position": {
+  "floor": 0,
+  "floor_float": 0.0,
+  "heading": 90.0,
+  "state": "walking",
+  "x": 4.5,
+  "y": 4.25,
+  "z": 0.0
+ },
+ "progress": {
+  "current_step": "Leave Classroom 101 and walk 6 meters",
+  "done_m": 0.0,
+  "eta_s": 72.1,
+  "next_step": "Turn left and walk 2 meters",
+  "percent": 0.0,
+  "step_index": 0,
+  "steps_total": 7,
+  "total_m": 75.5
+ },
+ "route_id": 1,
+ "sensor_status": "no_sensor",
+ "walking": true
+}
