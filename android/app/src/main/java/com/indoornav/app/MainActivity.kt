@@ -9,8 +9,14 @@ import android.hardware.SensorManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.view.KeyEvent
 import android.speech.tts.TextToSpeech
 import android.view.WindowManager
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.AdapterView
@@ -65,11 +71,25 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private var demo: DemoWalker? = null
     private val stepDetector = AccelStepDetector()
     private val speech = SpeechPolicy()
+    private var safety = SafetyAnnouncer()
+    private val conn = ConnectionMonitor()
+    private val floorAnn = FloorAnnouncer()
+    private val headingFilter = HeadingFilter()
     private var azimuth = 0.0
     private var haveAzimuth = false
+    private var routeId = 0L
+    private var pendingFloor: Int? = null
+    private var pendingPromptedAt = 0L
+    private var lastCompassWarnAt = Long.MIN_VALUE / 2
+    private var lastInstruction = ""
+    private var lastState: NavState? = null
+    private val pendingSpeech = ArrayList<Utterance>()
+    private var ttsFailed = false
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+
+    private fun now(): Long = SystemClock.elapsedRealtime()
 
     @Volatile private var poseInFlight = false
     @Volatile private var latestPose: Pose? = null
@@ -114,7 +134,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         spDest = findViewById(R.id.spDest)
         spMode = findViewById(R.id.spMode)
         webView = findViewById(R.id.webView)
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame) {
+                    announce("The 3D view could not be loaded. Navigation instructions still work.", false)
+                }
+            }
+        }
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
 
@@ -133,11 +159,21 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         findViewById<Button>(R.id.btnStop).setOnClickListener { stopNavigation(true) }
         findViewById<Button>(R.id.btnFloorUp).setOnClickListener { changeFloor(+1) }
         findViewById<Button>(R.id.btnFloorDown).setOnClickListener { changeFloor(-1) }
+        findViewById<Button>(R.id.btnConfirmFloor).setOnClickListener { confirmFloor() }
+        findViewById<Button>(R.id.btnRepeat).setOnClickListener { repeatInstruction() }
+        findViewById<Button>(R.id.btnWhere).setOnClickListener { whereAmI() }
 
-        tts = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                tts?.language = Locale.getDefault()
+        tts = TextToSpeech(this) { code ->
+            if (code == TextToSpeech.SUCCESS) {
+                val r = tts?.setLanguage(Locale.getDefault())
+                if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts?.setLanguage(Locale.US)
                 ttsReady = true
+                val queued = ArrayList(pendingSpeech)
+                pendingSpeech.clear()
+                queued.forEach { speak(it) }
+            } else {
+                ttsFailed = true
+                status("Speech is not available on this phone. Install a text-to-speech engine in Android settings. Instructions are shown on screen only.")
             }
         }
         status("Enter the server address (the PC running navigation.py) and tap Connect.")
@@ -154,7 +190,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private fun connect() {
         val base = Urls.normalizeBase(etServer.text.toString())
         if (base == null) {
-            status("That is not a valid server address.")
+            announce("That is not a valid server address.", true)
             return
         }
         getPreferences(Context.MODE_PRIVATE).edit().putString("server", etServer.text.toString().trim()).apply()
@@ -165,6 +201,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 client.get(Urls.health(base))
                 val b = Parsers.buildings(client.get(Urls.buildings(base)))
                 val p = Parsers.places(client.get(Urls.places(base)))
+                val sensor = try { Parsers.state(client.get(Urls.state(base))).sensorStatus } catch (e: Exception) { "unknown" }
                 main.post {
                     api = client
                     building = b.firstOrNull()
@@ -179,10 +216,15 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     fillStarts()
                     fillDestinations()
                     webView.loadUrl(Urls.viewer(base))
-                    status("Connected to ${building?.name ?: base}. Choose where you are and where to go.")
+                    announce(
+                        "Connected to ${building?.name ?: base}. Obstacle sensor: ${sensorWords(sensor)}. " +
+                            "Choose where you are and where to go.", false,
+                    )
                 }
             } catch (e: Exception) {
-                main.post { status("Cannot reach $base: ${e.message}") }
+                main.post {
+                    announce("Could not reach the server at $base. Check the address and that the computer is on the same Wi-Fi.", true)
+                }
             }
         }
     }
@@ -192,7 +234,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private fun fillStarts() {
         val floor = selectedFloorIndex()
-        startList = places.filter { it.floor == floor && it.type != "stairwell" }
+        startList = places.filter { it.floor == floor && it.type != "stairwell" && it.type != "elevator" }
         spStart.adapter = ArrayAdapter(
             this, android.R.layout.simple_spinner_dropdown_item, startList.map { it.name },
         )
@@ -224,13 +266,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private fun startNavigation(useDemo: Boolean) {
         val client = api
         if (client == null) {
-            status("Connect to the server first.")
+            announce("Connect to the server first.", true)
             return
         }
         val start = startList.getOrNull(spStart.selectedItemPosition)
         val dest = destQueries.getOrNull(spDest.selectedItemPosition)
         if (start == null || dest == null) {
-            status("Choose a starting location and a destination.")
+            announce("Choose a starting location and a destination.", true)
             return
         }
         val via = routeModes[spMode.selectedItemPosition.coerceAtLeast(0)]
@@ -246,25 +288,30 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 val s = Parsers.state(client.get(Urls.state(client.base)))
                 main.post {
                     speech.begin(before.msgId)
+                    safety = SafetyAnnouncer(demo = useDemo)
+                    floorAnn.onFloor(s.floor, s.floorLabel)
+                    headingFilter.reset()
+                    routeId = s.routeId
+                    pendingFloor = null
                     polyline = route
                     if (useDemo) {
                         demo = DemoWalker(route)
                         mode = Mode.DEMO
-                        status("DEMO: simulated walking along the route. No sensors are used.")
+                        announce("Demonstration started. Simulated walking, no sensors are used.", false)
                         main.post(demoRunnable)
                     } else {
                         dr = DeadReckoning(s.x, s.y, s.floor, stepLen)
                         mode = Mode.LIVE
                         registerSensors()
-                        status("Hold the phone upright, face along the first part of the route, then tap Align heading.")
+                        announce("Hold the phone upright, face along the first part of the route, then press Align heading.", false)
                     }
                     main.post(pollRunnable)
                     handleState(s)
                 }
             } catch (e: ApiException) {
-                main.post { status("Cannot start: ${e.body}") }
+                main.post { announce("Cannot start navigation. The server said: ${e.body}", true) }
             } catch (e: Exception) {
-                main.post { status("Cannot start: ${e.message}") }
+                main.post { announce("Cannot start navigation: ${e.message}", true) }
             }
         }
     }
@@ -277,44 +324,86 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         unregisterSensors()
         dr = null
         demo = null
+        pendingFloor = null
         val client = api
         if (tellServer && wasActive && client != null) {
             net.execute { try { client.get(Urls.stop(client.base)) } catch (e: Exception) { /* ignore */ } }
-            status("Stopped.")
+            announce("Navigation stopped.", false)
         }
     }
 
     private fun alignHeading() {
         val d = dr
         if (mode != Mode.LIVE || d == null) {
-            status("Alignment is only needed when walking with the phone sensors.")
+            announce("Alignment is only needed when walking with the phone sensors.", false)
             return
         }
         if (!haveAzimuth) {
-            status("No compass reading yet. This phone may not have a rotation sensor. Use DEMO mode.")
+            announce("No compass reading yet. This phone may not have a rotation sensor. Use demonstration mode.", true)
             return
         }
         val routeHeading = HeadingMath.initialRouteHeadingDeg(polyline)
         if (routeHeading == null) {
-            status("The route has no walking segment to align with.")
+            announce("The route has no walking segment to align with.", true)
             return
         }
         d.align(routeHeading, azimuth)
-        status("Aligned. Start walking. Step length ${"%.2f".format(Locale.US, d.stepLengthM)} m.")
+        announce("Aligned. Start walking.", false)
     }
 
     private fun changeFloor(delta: Int) {
         val d = dr
         val floors = building?.floors?.map { it.index } ?: return
         if (mode != Mode.LIVE || d == null) {
-            Toast.makeText(this, "Only used while walking with the sensors.", Toast.LENGTH_SHORT).show()
+            announce("Floor buttons are only used while walking with the phone sensors.", false)
             return
         }
         val target = d.floor + delta
-        if (target !in floors) return
+        if (target !in floors) {
+            announce("There is no floor in that direction.", false)
+            return
+        }
+        applyFloor(d, target)
+    }
+
+    private fun confirmFloor() {
+        val d = dr
+        val target = pendingFloor
+        if (mode != Mode.LIVE || d == null) {
+            announce("Floor confirmation is only used while walking with the phone sensors.", false)
+            return
+        }
+        if (target == null) {
+            announce("No floor change is expected at your position.", false)
+            return
+        }
+        applyFloor(d, target)
+    }
+
+    private fun applyFloor(d: DeadReckoning, target: Int) {
         d.setFloor(target)
+        pendingFloor = null
         sendPose(Pose(d.x, d.y, d.floor, 0.0), "floor-confirm")
-        status("You said you are on Floor ${target + 1}.")
+    }
+
+    private fun repeatInstruction() {
+        if (lastInstruction.isEmpty()) announce("There is no instruction yet.", false)
+        else announce(lastInstruction, false)
+    }
+
+    private fun whereAmI() {
+        val s = lastState
+        if (s == null || mode == Mode.IDLE) {
+            announce("Navigation is not running.", false)
+            return
+        }
+        val sensor = when (s.pathClear) {
+            false -> "An obstacle is detected."
+            true -> "The obstacle sensor reports nothing close."
+            null -> "The obstacle sensor is not available, so the path ahead is unknown."
+        }
+        val where = if (s.location.isNotEmpty()) "near ${s.location}" else "on the route"
+        announce("You are on ${s.floorLabel}, $where. The route is ${s.percent.toInt()} percent done. ${s.currentStep}. $sensor", false)
     }
 
     // ------------------------------------------------------------------ poses and state
@@ -331,11 +420,14 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     latestPose = null
                     val answer = client.get(Urls.pose(client.base, p, latestSource))
                     val s = Parsers.state(answer)
-                    main.post { handleState(s) }
+                    main.post {
+                        speakAll(conn.onSuccess())
+                        handleState(s)
+                    }
                     if (latestPose == null) break
                 }
             } catch (e: Exception) {
-                main.post { status("Position not delivered: ${e.message}") }
+                main.post { onNetworkFailure("Position not delivered", e) }
             } finally {
                 poseInFlight = false
             }
@@ -347,24 +439,90 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         net.execute {
             try {
                 val s = Parsers.state(client.get(Urls.state(client.base)))
-                main.post { handleState(s) }
+                main.post {
+                    speakAll(conn.onSuccess())
+                    handleState(s)
+                }
             } catch (e: Exception) {
-                main.post { status("Connection lost: ${e.message}") }
+                main.post { onNetworkFailure("Connection problem", e) }
+            }
+        }
+    }
+
+    private fun onNetworkFailure(what: String, e: Exception) {
+        if (mode == Mode.IDLE) return
+        status("$what: ${e.message}")
+        speakAll(conn.onFailure(now()))
+    }
+
+    private fun refreshRoute() {
+        val client = api ?: return
+        net.execute {
+            try {
+                val route = Parsers.polyline(client.get(Urls.navigation(client.base)))
+                main.post { if (mode != Mode.IDLE && route.isNotEmpty()) polyline = route }
+            } catch (e: Exception) {
+                // the next state update will try again through the route id check
+                main.post { routeId = 0L }
             }
         }
     }
 
     private fun handleState(s: NavState) {
         if (mode == Mode.IDLE) return
-        for (u in speech.onState(s.msgId, s.message, s.alert)) speak(u)
+        lastState = s
+        val t = now()
+        speakAll(speech.onState(s.msgId, s.message, s.pathClear))
+        speakAll(safety.onState(t, s.pathClear, s.alert))
+        floorAnn.onFloor(s.floor, s.floorLabel)?.let { speak(it) }
+        if (s.message.isNotEmpty()) lastInstruction = s.message
+
+        if (s.routeId != 0L && s.routeId != routeId) {      // the backend recalculated: fetch the new route
+            routeId = s.routeId
+            refreshRoute()
+        }
+
+        val d = dr
+        if (mode == Mode.LIVE && d != null) {
+            if (s.floor != d.floor) d.moveTo(s.x, s.y, s.floor) else d.correctToRoute(s.x, s.y, s.floor)
+            if (d.aligned && haveAzimuth) {
+                HeadingMath.segmentHeadingAt(polyline, s.x, s.y, s.floor)?.let { d.nudgeHeading(it, azimuth) }
+            }
+            val target = FloorGuide.pendingFloor(polyline, s.x, s.y, s.floor)
+            val label = building?.floors?.firstOrNull { it.index == target }?.label
+            if (target != null && label != null) {
+                if (target != pendingFloor || t - pendingPromptedAt > FLOOR_PROMPT_REPEAT_MS) {
+                    speak(Utterance(FloorGuide.prompt(label), false))
+                    pendingPromptedAt = t
+                }
+                pendingFloor = target
+            } else {
+                pendingFloor = null
+            }
+        }
+
         val src = if (mode == Mode.DEMO) "DEMO" else "Phone sensors"
-        val alert = if (s.alert.isNotEmpty()) "\n! ${s.alert}" else ""
-        status("$src | ${s.floorLabel} | ${s.percent.toInt()}%\n${s.message}$alert")
+        val warn = if (safety.unsafeNow()) "\nWARNING: ${if (s.pathClear == false) "obstacle detected" else "path ahead unknown (no obstacle sensor)"}" else ""
+        status("$src | ${s.floorLabel} | ${s.percent.toInt()}%\n${s.message}$warn")
         if (s.navState == "arrived") stopNavigation(false)
     }
 
+    private fun speakAll(list: List<Utterance>) = list.forEach { speak(it) }
+
+    /** Show on screen and speak. */
+    private fun announce(text: String, urgent: Boolean) {
+        status(text)
+        speak(Utterance(text, urgent))
+    }
+
     private fun speak(u: Utterance) {
-        if (!cbVoice.isChecked || !ttsReady) return
+        if (u.urgent) buzz()
+        if (!cbVoice.isChecked) return
+        if (ttsFailed) return
+        if (!ttsReady) {
+            pendingSpeech.add(u)
+            return
+        }
         tts?.speak(
             u.text,
             if (u.urgent) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
@@ -373,8 +531,39 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         )
     }
 
+    @Suppress("DEPRECATION")
+    private fun buzz() {
+        try {
+            val v = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            v?.vibrate(VibrationEffect.createOneShot(300, VibrationEffect.DEFAULT_AMPLITUDE))
+        } catch (e: Exception) {
+            // vibration is a bonus; speech and text still work
+        }
+    }
+
+    private fun sensorWords(status: String) = when (status) {
+        "ok" -> "connected"
+        "stale" -> "not responding"
+        "no_sensor" -> "not connected"
+        else -> "unknown"
+    }
+
     private fun status(text: String) {
         tvStatus.text = text
+    }
+
+    // ------------------------------------------------------------------ hardware keys (no need to look at the screen)
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (mode != Mode.IDLE) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_VOLUME_UP -> { repeatInstruction(); return true }
+                KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                    if (pendingFloor != null) confirmFloor() else whereAmI()
+                    return true
+                }
+            }
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     // ------------------------------------------------------------------ sensors (live mode)
@@ -399,7 +588,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             Sensor.TYPE_ROTATION_VECTOR -> {
                 val r = FloatArray(9)
                 SensorManager.getRotationMatrixFromVector(r, event.values)
-                azimuth = HeadingMath.azimuthDeg(r)
+                azimuth = headingFilter.update(HeadingMath.azimuthDeg(r))
                 haveAzimuth = true
             }
             Sensor.TYPE_ACCELEROMETER -> {
@@ -415,9 +604,17 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+        if (sensor?.type == Sensor.TYPE_ROTATION_VECTOR && mode == Mode.LIVE &&
+            accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW && now() - lastCompassWarnAt > 60_000L
+        ) {
+            lastCompassWarnAt = now()
+            announce("The compass needs calibration. Move the phone in a figure eight, then press Align heading again.", false)
+        }
+    }
 
     companion object {
         private const val DEMO_TICK_S = 0.5
+        private const val FLOOR_PROMPT_REPEAT_MS = 20_000L
     }
 }

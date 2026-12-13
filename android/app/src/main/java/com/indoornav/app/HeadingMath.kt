@@ -49,4 +49,26 @@ object HeadingMath {
         }
         return null
     }
+
+    /** Heading of the same-floor route segment nearest to (x, y), or null if none is within maxDistM. */
+    fun segmentHeadingAt(polyline: List<PlacePoint>, x: Double, y: Double, floor: Int, maxDistM: Double = 3.0): Double? {
+        var best: Double? = null
+        var bestD = maxDistM
+        for (i in 0 until polyline.size - 1) {
+            val a = polyline[i]
+            val b = polyline[i + 1]
+            if (a.floor != floor || b.floor != floor) continue
+            val dx = b.x - a.x
+            val dy = b.y - a.y
+            val len2 = dx * dx + dy * dy
+            if (len2 < 0.0025) continue
+            val t = (((x - a.x) * dx + (y - a.y) * dy) / len2).coerceIn(0.0, 1.0)
+            val d = hypot(x - (a.x + t * dx), y - (a.y + t * dy))
+            if (d <= bestD) {
+                bestD = d
+                best = normalize360(Math.toDegrees(atan2(dy, dx)))
+            }
+        }
+        return best
+    }
 }

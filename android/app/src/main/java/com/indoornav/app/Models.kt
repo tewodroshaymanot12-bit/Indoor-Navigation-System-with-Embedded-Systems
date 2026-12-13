@@ -25,6 +25,10 @@ data class NavState(
     val percent: Double,
     val sensorStatus: String,
     val external: Boolean,
+    val pathClear: Boolean? = null,      // true only when a FRESH valid sensor reading says so; null = unknown
+    val location: String = "",
+    val currentStep: String = "",
+    val routeId: Long = 0L,
 )
 
 /** Destination categories shown in the app. nearestQuery lets the backend pick the nearest matching place. */
