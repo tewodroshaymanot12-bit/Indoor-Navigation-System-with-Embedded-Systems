@@ -1,0 +1,3108 @@
+{
+ "meta": {
+  "name": "Sample University Building",
+  "units": "meters",
+  "floor_height_m": 3.6,
+  "footprint": {
+   "width": 48.0,
+   "depth": 20.0
+  },
+  "y_axis": "north (y increases towards the north / top of the plan)",
+  "default_start": "ENT:F0",
+  "note": "SAMPLE DATA. Replace this file with the data of your real building."
+ },
+ "floors": [
+  {
+   "index": 0,
+   "number": 1,
+   "name": "Ground floor"
+  },
+  {
+   "index": 1,
+   "number": 2,
+   "name": "Floor 2"
+  },
+  {
+   "index": 2,
+   "number": 3,
+   "name": "Floor 3"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "F0-101",
+   "floor": 0,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "101",
+   "rect": [
+    0,
+    0.0,
+    9,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 1.45,
+     "b": 3.05
+    },
+    {
+     "wall": "S",
+     "a": 5.95,
+     "b": 7.55
+    },
+    {
+     "wall": "W",
+     "a": 1.32,
+     "b": 2.92
+    },
+    {
+     "wall": "W",
+     "a": 5.58,
+     "b": 7.17
+    }
+   ],
+   "door": {
+    "x": 4.5,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F0-102",
+   "floor": 0,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "102",
+   "rect": [
+    9,
+    0.0,
+    9,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 10.45,
+     "b": 12.05
+    },
+    {
+     "wall": "S",
+     "a": 14.95,
+     "b": 16.55
+    }
+   ],
+   "door": {
+    "x": 13.5,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F0-REC",
+   "floor": 0,
+   "type": "reception",
+   "name": "Reception",
+   "number": null,
+   "rect": [
+    18,
+    0.0,
+    12,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 19.2,
+     "b": 20.8
+    },
+    {
+     "wall": "S",
+     "a": 27.2,
+     "b": 28.8
+    }
+   ],
+   "door": {
+    "x": 24.0,
+    "y": 8.5,
+    "wall": "N",
+    "width": 3.0
+   }
+  },
+  {
+   "id": "F0-103",
+   "floor": 0,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "103",
+   "rect": [
+    30,
+    0.0,
+    9,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 31.45,
+     "b": 33.05
+    },
+    {
+     "wall": "S",
+     "a": 35.95,
+     "b": 37.55
+    }
+   ],
+   "door": {
+    "x": 34.5,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F0-104",
+   "floor": 0,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "104",
+   "rect": [
+    39,
+    0.0,
+    9,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 40.45,
+     "b": 42.05
+    },
+    {
+     "wall": "S",
+     "a": 44.95,
+     "b": 46.55
+    },
+    {
+     "wall": "E",
+     "a": 1.32,
+     "b": 2.92
+    },
+    {
+     "wall": "E",
+     "a": 5.58,
+     "b": 7.17
+    }
+   ],
+   "door": {
+    "x": 43.5,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F0-105",
+   "floor": 0,
+   "type": "office",
+   "name": "Office",
+   "number": "105",
+   "rect": [
+    6,
+    11.5,
+    5.5,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 7.95,
+     "b": 9.55
+    }
+   ],
+   "door": {
+    "x": 8.75,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F0-106",
+   "floor": 0,
+   "type": "office",
+   "name": "Office",
+   "number": "106",
+   "rect": [
+    11.5,
+    11.5,
+    5.5,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 13.45,
+     "b": 15.05
+    }
+   ],
+   "door": {
+    "x": 14.25,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F0-107",
+   "floor": 0,
+   "type": "computer_lab",
+   "name": "Computer Lab",
+   "number": "107",
+   "rect": [
+    27,
+    11.5,
+    10,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 28.7,
+     "b": 30.3
+    },
+    {
+     "wall": "N",
+     "a": 33.7,
+     "b": 35.3
+    }
+   ],
+   "door": {
+    "x": 32.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  },
+  {
+   "id": "F0-108",
+   "floor": 0,
+   "type": "office",
+   "name": "Office",
+   "number": "108",
+   "rect": [
+    37,
+    11.5,
+    5,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 38.7,
+     "b": 40.3
+    }
+   ],
+   "door": {
+    "x": 39.5,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F0-STW",
+   "floor": 0,
+   "type": "stairwell",
+   "name": "West Stairs",
+   "number": null,
+   "rect": [
+    0,
+    11.5,
+    6,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 2.2,
+     "b": 3.8
+    },
+    {
+     "wall": "W",
+     "a": 12.82,
+     "b": 14.43
+    },
+    {
+     "wall": "W",
+     "a": 17.07,
+     "b": 18.68
+    }
+   ],
+   "door": {
+    "x": 3.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  },
+  {
+   "id": "F0-WC",
+   "floor": 0,
+   "type": "restroom",
+   "name": "Restroom",
+   "number": null,
+   "rect": [
+    17,
+    11.5,
+    5,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 18.7,
+     "b": 20.3
+    }
+   ],
+   "door": {
+    "x": 19.5,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F0-ELA",
+   "floor": 0,
+   "type": "elevator",
+   "name": "Elevator A",
+   "number": null,
+   "rect": [
+    22,
+    11.5,
+    2.5,
+    2.5
+   ],
+   "windows": [],
+   "door": {
+    "x": 23.25,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.4
+   }
+  },
+  {
+   "id": "F0-ELB",
+   "floor": 0,
+   "type": "elevator",
+   "name": "Elevator B",
+   "number": null,
+   "rect": [
+    24.5,
+    11.5,
+    2.5,
+    2.5
+   ],
+   "windows": [],
+   "door": {
+    "x": 25.75,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.4
+   }
+  },
+  {
+   "id": "F0-MECH",
+   "floor": 0,
+   "type": "service",
+   "name": "Mechanical room",
+   "number": null,
+   "rect": [
+    22,
+    14.0,
+    5,
+    6.0
+   ],
+   "windows": []
+  },
+  {
+   "id": "F0-STE",
+   "floor": 0,
+   "type": "stairwell",
+   "name": "East Stairs",
+   "number": null,
+   "rect": [
+    42,
+    11.5,
+    6,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 44.2,
+     "b": 45.8
+    },
+    {
+     "wall": "E",
+     "a": 12.82,
+     "b": 14.43
+    },
+    {
+     "wall": "E",
+     "a": 17.07,
+     "b": 18.68
+    }
+   ],
+   "door": {
+    "x": 45.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  },
+  {
+   "id": "F1-201",
+   "floor": 1,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "201",
+   "rect": [
+    0,
+    0.0,
+    9,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 1.45,
+     "b": 3.05
+    },
+    {
+     "wall": "S",
+     "a": 5.95,
+     "b": 7.55
+    },
+    {
+     "wall": "W",
+     "a": 1.32,
+     "b": 2.92
+    },
+    {
+     "wall": "W",
+     "a": 5.58,
+     "b": 7.17
+    }
+   ],
+   "door": {
+    "x": 4.5,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F1-LIB",
+   "floor": 1,
+   "type": "library",
+   "name": "Library",
+   "number": null,
+   "rect": [
+    9,
+    0.0,
+    27,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 10.13,
+     "b": 11.73
+    },
+    {
+     "wall": "S",
+     "a": 13.99,
+     "b": 15.59
+    },
+    {
+     "wall": "S",
+     "a": 17.84,
+     "b": 19.44
+    },
+    {
+     "wall": "S",
+     "a": 21.7,
+     "b": 23.3
+    },
+    {
+     "wall": "S",
+     "a": 25.56,
+     "b": 27.16
+    },
+    {
+     "wall": "S",
+     "a": 29.41,
+     "b": 31.01
+    },
+    {
+     "wall": "S",
+     "a": 33.27,
+     "b": 34.87
+    }
+   ],
+   "door": {
+    "x": 22.5,
+    "y": 8.5,
+    "wall": "N",
+    "width": 2.4
+   }
+  },
+  {
+   "id": "F1-202",
+   "floor": 1,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "202",
+   "rect": [
+    36,
+    0.0,
+    12,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 37.2,
+     "b": 38.8
+    },
+    {
+     "wall": "S",
+     "a": 41.2,
+     "b": 42.8
+    },
+    {
+     "wall": "S",
+     "a": 45.2,
+     "b": 46.8
+    },
+    {
+     "wall": "E",
+     "a": 1.32,
+     "b": 2.92
+    },
+    {
+     "wall": "E",
+     "a": 5.58,
+     "b": 7.17
+    }
+   ],
+   "door": {
+    "x": 42.0,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F1-203",
+   "floor": 1,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "203",
+   "rect": [
+    6,
+    11.5,
+    7,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 6.95,
+     "b": 8.55
+    },
+    {
+     "wall": "N",
+     "a": 10.45,
+     "b": 12.05
+    }
+   ],
+   "door": {
+    "x": 9.5,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F1-206",
+   "floor": 1,
+   "type": "office",
+   "name": "Office",
+   "number": "206",
+   "rect": [
+    13,
+    11.5,
+    4,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 14.2,
+     "b": 15.8
+    }
+   ],
+   "door": {
+    "x": 15.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F1-204",
+   "floor": 1,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "204",
+   "rect": [
+    27,
+    11.5,
+    8,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 28.2,
+     "b": 29.8
+    },
+    {
+     "wall": "N",
+     "a": 32.2,
+     "b": 33.8
+    }
+   ],
+   "door": {
+    "x": 31.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F1-205",
+   "floor": 1,
+   "type": "office",
+   "name": "Office",
+   "number": "205",
+   "rect": [
+    35,
+    11.5,
+    7,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 35.95,
+     "b": 37.55
+    },
+    {
+     "wall": "N",
+     "a": 39.45,
+     "b": 41.05
+    }
+   ],
+   "door": {
+    "x": 38.5,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F1-STW",
+   "floor": 1,
+   "type": "stairwell",
+   "name": "West Stairs",
+   "number": null,
+   "rect": [
+    0,
+    11.5,
+    6,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 2.2,
+     "b": 3.8
+    },
+    {
+     "wall": "W",
+     "a": 12.82,
+     "b": 14.43
+    },
+    {
+     "wall": "W",
+     "a": 17.07,
+     "b": 18.68
+    }
+   ],
+   "door": {
+    "x": 3.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  },
+  {
+   "id": "F1-WC",
+   "floor": 1,
+   "type": "restroom",
+   "name": "Restroom",
+   "number": null,
+   "rect": [
+    17,
+    11.5,
+    5,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 18.7,
+     "b": 20.3
+    }
+   ],
+   "door": {
+    "x": 19.5,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F1-ELA",
+   "floor": 1,
+   "type": "elevator",
+   "name": "Elevator A",
+   "number": null,
+   "rect": [
+    22,
+    11.5,
+    2.5,
+    2.5
+   ],
+   "windows": [],
+   "door": {
+    "x": 23.25,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.4
+   }
+  },
+  {
+   "id": "F1-ELB",
+   "floor": 1,
+   "type": "elevator",
+   "name": "Elevator B",
+   "number": null,
+   "rect": [
+    24.5,
+    11.5,
+    2.5,
+    2.5
+   ],
+   "windows": [],
+   "door": {
+    "x": 25.75,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.4
+   }
+  },
+  {
+   "id": "F1-MECH",
+   "floor": 1,
+   "type": "service",
+   "name": "Mechanical room",
+   "number": null,
+   "rect": [
+    22,
+    14.0,
+    5,
+    6.0
+   ],
+   "windows": []
+  },
+  {
+   "id": "F1-STE",
+   "floor": 1,
+   "type": "stairwell",
+   "name": "East Stairs",
+   "number": null,
+   "rect": [
+    42,
+    11.5,
+    6,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 44.2,
+     "b": 45.8
+    },
+    {
+     "wall": "E",
+     "a": 12.82,
+     "b": 14.43
+    },
+    {
+     "wall": "E",
+     "a": 17.07,
+     "b": 18.68
+    }
+   ],
+   "door": {
+    "x": 45.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  },
+  {
+   "id": "F2-303",
+   "floor": 2,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "303",
+   "rect": [
+    0,
+    0.0,
+    12,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 1.2,
+     "b": 2.8
+    },
+    {
+     "wall": "S",
+     "a": 5.2,
+     "b": 6.8
+    },
+    {
+     "wall": "S",
+     "a": 9.2,
+     "b": 10.8
+    },
+    {
+     "wall": "W",
+     "a": 1.32,
+     "b": 2.92
+    },
+    {
+     "wall": "W",
+     "a": 5.58,
+     "b": 7.17
+    }
+   ],
+   "door": {
+    "x": 6.0,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F2-304",
+   "floor": 2,
+   "type": "classroom",
+   "name": "Classroom",
+   "number": "304",
+   "rect": [
+    12,
+    0.0,
+    12,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 13.2,
+     "b": 14.8
+    },
+    {
+     "wall": "S",
+     "a": 17.2,
+     "b": 18.8
+    },
+    {
+     "wall": "S",
+     "a": 21.2,
+     "b": 22.8
+    }
+   ],
+   "door": {
+    "x": 18.0,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F2-306",
+   "floor": 2,
+   "type": "office",
+   "name": "Department Office",
+   "number": "306",
+   "rect": [
+    24,
+    0.0,
+    12,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 25.2,
+     "b": 26.8
+    },
+    {
+     "wall": "S",
+     "a": 29.2,
+     "b": 30.8
+    },
+    {
+     "wall": "S",
+     "a": 33.2,
+     "b": 34.8
+    }
+   ],
+   "door": {
+    "x": 30.0,
+    "y": 8.5,
+    "wall": "N",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F2-307",
+   "floor": 2,
+   "type": "classroom",
+   "name": "Seminar Room",
+   "number": "307",
+   "rect": [
+    36,
+    0.0,
+    12,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "S",
+     "a": 37.2,
+     "b": 38.8
+    },
+    {
+     "wall": "S",
+     "a": 41.2,
+     "b": 42.8
+    },
+    {
+     "wall": "S",
+     "a": 45.2,
+     "b": 46.8
+    },
+    {
+     "wall": "E",
+     "a": 1.32,
+     "b": 2.92
+    },
+    {
+     "wall": "E",
+     "a": 5.58,
+     "b": 7.17
+    }
+   ],
+   "door": {
+    "x": 42.0,
+    "y": 8.5,
+    "wall": "N",
+    "width": 1.0
+   }
+  },
+  {
+   "id": "F2-301",
+   "floor": 2,
+   "type": "computer_lab",
+   "name": "Computer Lab",
+   "number": "301",
+   "rect": [
+    6,
+    11.5,
+    11,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 7.03,
+     "b": 8.63
+    },
+    {
+     "wall": "N",
+     "a": 10.7,
+     "b": 12.3
+    },
+    {
+     "wall": "N",
+     "a": 14.37,
+     "b": 15.97
+    }
+   ],
+   "door": {
+    "x": 11.5,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  },
+  {
+   "id": "F2-302",
+   "floor": 2,
+   "type": "computer_lab",
+   "name": "Computer Lab",
+   "number": "302",
+   "rect": [
+    27,
+    11.5,
+    10,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 28.7,
+     "b": 30.3
+    },
+    {
+     "wall": "N",
+     "a": 33.7,
+     "b": 35.3
+    }
+   ],
+   "door": {
+    "x": 32.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  },
+  {
+   "id": "F2-305",
+   "floor": 2,
+   "type": "office",
+   "name": "Office",
+   "number": "305",
+   "rect": [
+    37,
+    11.5,
+    5,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 38.7,
+     "b": 40.3
+    }
+   ],
+   "door": {
+    "x": 39.5,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F2-STW",
+   "floor": 2,
+   "type": "stairwell",
+   "name": "West Stairs",
+   "number": null,
+   "rect": [
+    0,
+    11.5,
+    6,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 2.2,
+     "b": 3.8
+    },
+    {
+     "wall": "W",
+     "a": 12.82,
+     "b": 14.43
+    },
+    {
+     "wall": "W",
+     "a": 17.07,
+     "b": 18.68
+    }
+   ],
+   "door": {
+    "x": 3.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  },
+  {
+   "id": "F2-WC",
+   "floor": 2,
+   "type": "restroom",
+   "name": "Restroom",
+   "number": null,
+   "rect": [
+    17,
+    11.5,
+    5,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 18.7,
+     "b": 20.3
+    }
+   ],
+   "door": {
+    "x": 19.5,
+    "y": 11.5,
+    "wall": "S",
+    "width": 0.9
+   }
+  },
+  {
+   "id": "F2-ELA",
+   "floor": 2,
+   "type": "elevator",
+   "name": "Elevator A",
+   "number": null,
+   "rect": [
+    22,
+    11.5,
+    2.5,
+    2.5
+   ],
+   "windows": [],
+   "door": {
+    "x": 23.25,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.4
+   }
+  },
+  {
+   "id": "F2-ELB",
+   "floor": 2,
+   "type": "elevator",
+   "name": "Elevator B",
+   "number": null,
+   "rect": [
+    24.5,
+    11.5,
+    2.5,
+    2.5
+   ],
+   "windows": [],
+   "door": {
+    "x": 25.75,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.4
+   }
+  },
+  {
+   "id": "F2-MECH",
+   "floor": 2,
+   "type": "service",
+   "name": "Mechanical room",
+   "number": null,
+   "rect": [
+    22,
+    14.0,
+    5,
+    6.0
+   ],
+   "windows": []
+  },
+  {
+   "id": "F2-STE",
+   "floor": 2,
+   "type": "stairwell",
+   "name": "East Stairs",
+   "number": null,
+   "rect": [
+    42,
+    11.5,
+    6,
+    8.5
+   ],
+   "windows": [
+    {
+     "wall": "N",
+     "a": 44.2,
+     "b": 45.8
+    },
+    {
+     "wall": "E",
+     "a": 12.82,
+     "b": 14.43
+    },
+    {
+     "wall": "E",
+     "a": 17.07,
+     "b": 18.68
+    }
+   ],
+   "door": {
+    "x": 45.0,
+    "y": 11.5,
+    "wall": "S",
+    "width": 1.2
+   }
+  }
+ ],
+ "corridors": [
+  {
+   "id": "F0-COR",
+   "floor": 0,
+   "rect": [
+    0.0,
+    8.5,
+    48.0,
+    3.0
+   ]
+  },
+  {
+   "id": "F1-COR",
+   "floor": 1,
+   "rect": [
+    0.0,
+    8.5,
+    48.0,
+    3.0
+   ]
+  },
+  {
+   "id": "F2-COR",
+   "floor": 2,
+   "rect": [
+    0.0,
+    8.5,
+    48.0,
+    3.0
+   ]
+  }
+ ],
+ "openings": [
+  {
+   "id": "F0-ENT",
+   "floor": 0,
+   "type": "entrance",
+   "name": "Main Entrance",
+   "wall": "S",
+   "x": 24.0,
+   "y": 0.0,
+   "width": 3.0,
+   "node": "ENT:F0"
+  },
+  {
+   "id": "F0-EXW",
+   "floor": 0,
+   "type": "exit",
+   "name": "Emergency Exit West",
+   "wall": "W",
+   "x": 0.0,
+   "y": 10.0,
+   "width": 1.5,
+   "node": "X:F0:W"
+  },
+  {
+   "id": "F0-EXE",
+   "floor": 0,
+   "type": "exit",
+   "name": "Emergency Exit East",
+   "wall": "E",
+   "x": 48.0,
+   "y": 10.0,
+   "width": 1.5,
+   "node": "X:F0:E"
+  },
+  {
+   "id": "F1-EXW",
+   "floor": 1,
+   "type": "exit",
+   "name": "Emergency Exit West",
+   "wall": "W",
+   "x": 0.0,
+   "y": 10.0,
+   "width": 1.5,
+   "node": "X:F1:W"
+  },
+  {
+   "id": "F1-EXE",
+   "floor": 1,
+   "type": "exit",
+   "name": "Emergency Exit East",
+   "wall": "E",
+   "x": 48.0,
+   "y": 10.0,
+   "width": 1.5,
+   "node": "X:F1:E"
+  },
+  {
+   "id": "F2-EXW",
+   "floor": 2,
+   "type": "exit",
+   "name": "Emergency Exit West",
+   "wall": "W",
+   "x": 0.0,
+   "y": 10.0,
+   "width": 1.5,
+   "node": "X:F2:W"
+  },
+  {
+   "id": "F2-EXE",
+   "floor": 2,
+   "type": "exit",
+   "name": "Emergency Exit East",
+   "wall": "E",
+   "x": 48.0,
+   "y": 10.0,
+   "width": 1.5,
+   "node": "X:F2:E"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "N:F0-101",
+   "floor": 0,
+   "x": 4.5,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F0-101"
+  },
+  {
+   "id": "D:F0-101",
+   "floor": 0,
+   "x": 4.5,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F0-101"
+  },
+  {
+   "id": "N:F0-102",
+   "floor": 0,
+   "x": 13.5,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F0-102"
+  },
+  {
+   "id": "D:F0-102",
+   "floor": 0,
+   "x": 13.5,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F0-102"
+  },
+  {
+   "id": "N:F0-REC",
+   "floor": 0,
+   "x": 24.0,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F0-REC"
+  },
+  {
+   "id": "D:F0-REC",
+   "floor": 0,
+   "x": 24.0,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F0-REC"
+  },
+  {
+   "id": "N:F0-103",
+   "floor": 0,
+   "x": 34.5,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F0-103"
+  },
+  {
+   "id": "D:F0-103",
+   "floor": 0,
+   "x": 34.5,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F0-103"
+  },
+  {
+   "id": "N:F0-104",
+   "floor": 0,
+   "x": 43.5,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F0-104"
+  },
+  {
+   "id": "D:F0-104",
+   "floor": 0,
+   "x": 43.5,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F0-104"
+  },
+  {
+   "id": "N:F0-105",
+   "floor": 0,
+   "x": 8.75,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F0-105"
+  },
+  {
+   "id": "D:F0-105",
+   "floor": 0,
+   "x": 8.75,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-105"
+  },
+  {
+   "id": "N:F0-106",
+   "floor": 0,
+   "x": 14.25,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F0-106"
+  },
+  {
+   "id": "D:F0-106",
+   "floor": 0,
+   "x": 14.25,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-106"
+  },
+  {
+   "id": "N:F0-107",
+   "floor": 0,
+   "x": 32.0,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F0-107"
+  },
+  {
+   "id": "D:F0-107",
+   "floor": 0,
+   "x": 32.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-107"
+  },
+  {
+   "id": "N:F0-108",
+   "floor": 0,
+   "x": 39.5,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F0-108"
+  },
+  {
+   "id": "D:F0-108",
+   "floor": 0,
+   "x": 39.5,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-108"
+  },
+  {
+   "id": "N:F0-STW",
+   "floor": 0,
+   "x": 3.0,
+   "y": 15.75,
+   "type": "stairs",
+   "ref": "F0-STW"
+  },
+  {
+   "id": "D:F0-STW",
+   "floor": 0,
+   "x": 3.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-STW"
+  },
+  {
+   "id": "N:F0-WC",
+   "floor": 0,
+   "x": 19.5,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F0-WC"
+  },
+  {
+   "id": "D:F0-WC",
+   "floor": 0,
+   "x": 19.5,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-WC"
+  },
+  {
+   "id": "N:F0-ELA",
+   "floor": 0,
+   "x": 23.25,
+   "y": 12.75,
+   "type": "elevator",
+   "ref": "F0-ELA"
+  },
+  {
+   "id": "D:F0-ELA",
+   "floor": 0,
+   "x": 23.25,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-ELA"
+  },
+  {
+   "id": "N:F0-ELB",
+   "floor": 0,
+   "x": 25.75,
+   "y": 12.75,
+   "type": "elevator",
+   "ref": "F0-ELB"
+  },
+  {
+   "id": "D:F0-ELB",
+   "floor": 0,
+   "x": 25.75,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-ELB"
+  },
+  {
+   "id": "N:F0-STE",
+   "floor": 0,
+   "x": 45.0,
+   "y": 15.75,
+   "type": "stairs",
+   "ref": "F0-STE"
+  },
+  {
+   "id": "D:F0-STE",
+   "floor": 0,
+   "x": 45.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F0-STE"
+  },
+  {
+   "id": "X:F0:W",
+   "floor": 0,
+   "x": 0.5,
+   "y": 10.0,
+   "type": "exit",
+   "ref": "F0-EXW",
+   "label": "Emergency Exit West"
+  },
+  {
+   "id": "K:F0:3",
+   "floor": 0,
+   "x": 3.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:4.5",
+   "floor": 0,
+   "x": 4.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:8.75",
+   "floor": 0,
+   "x": 8.75,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:13.5",
+   "floor": 0,
+   "x": 13.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:14.25",
+   "floor": 0,
+   "x": 14.25,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:19.5",
+   "floor": 0,
+   "x": 19.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:23.25",
+   "floor": 0,
+   "x": 23.25,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:24",
+   "floor": 0,
+   "x": 24.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:25.75",
+   "floor": 0,
+   "x": 25.75,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:32",
+   "floor": 0,
+   "x": 32.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:34.5",
+   "floor": 0,
+   "x": 34.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:39.5",
+   "floor": 0,
+   "x": 39.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:43.5",
+   "floor": 0,
+   "x": 43.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:45",
+   "floor": 0,
+   "x": 45.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "X:F0:E",
+   "floor": 0,
+   "x": 47.5,
+   "y": 10.0,
+   "type": "exit",
+   "ref": "F0-EXE",
+   "label": "Emergency Exit East"
+  },
+  {
+   "id": "ENT:F0",
+   "floor": 0,
+   "x": 24.0,
+   "y": 0.5,
+   "type": "entrance",
+   "ref": "F0-ENT",
+   "label": "Main Entrance"
+  },
+  {
+   "id": "N:F1-201",
+   "floor": 1,
+   "x": 4.5,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F1-201"
+  },
+  {
+   "id": "D:F1-201",
+   "floor": 1,
+   "x": 4.5,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F1-201"
+  },
+  {
+   "id": "N:F1-LIB",
+   "floor": 1,
+   "x": 22.5,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F1-LIB"
+  },
+  {
+   "id": "D:F1-LIB",
+   "floor": 1,
+   "x": 22.5,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F1-LIB"
+  },
+  {
+   "id": "N:F1-202",
+   "floor": 1,
+   "x": 42.0,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F1-202"
+  },
+  {
+   "id": "D:F1-202",
+   "floor": 1,
+   "x": 42.0,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F1-202"
+  },
+  {
+   "id": "N:F1-203",
+   "floor": 1,
+   "x": 9.5,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F1-203"
+  },
+  {
+   "id": "D:F1-203",
+   "floor": 1,
+   "x": 9.5,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-203"
+  },
+  {
+   "id": "N:F1-206",
+   "floor": 1,
+   "x": 15.0,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F1-206"
+  },
+  {
+   "id": "D:F1-206",
+   "floor": 1,
+   "x": 15.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-206"
+  },
+  {
+   "id": "N:F1-204",
+   "floor": 1,
+   "x": 31.0,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F1-204"
+  },
+  {
+   "id": "D:F1-204",
+   "floor": 1,
+   "x": 31.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-204"
+  },
+  {
+   "id": "N:F1-205",
+   "floor": 1,
+   "x": 38.5,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F1-205"
+  },
+  {
+   "id": "D:F1-205",
+   "floor": 1,
+   "x": 38.5,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-205"
+  },
+  {
+   "id": "N:F1-STW",
+   "floor": 1,
+   "x": 3.0,
+   "y": 15.75,
+   "type": "stairs",
+   "ref": "F1-STW"
+  },
+  {
+   "id": "D:F1-STW",
+   "floor": 1,
+   "x": 3.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-STW"
+  },
+  {
+   "id": "N:F1-WC",
+   "floor": 1,
+   "x": 19.5,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F1-WC"
+  },
+  {
+   "id": "D:F1-WC",
+   "floor": 1,
+   "x": 19.5,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-WC"
+  },
+  {
+   "id": "N:F1-ELA",
+   "floor": 1,
+   "x": 23.25,
+   "y": 12.75,
+   "type": "elevator",
+   "ref": "F1-ELA"
+  },
+  {
+   "id": "D:F1-ELA",
+   "floor": 1,
+   "x": 23.25,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-ELA"
+  },
+  {
+   "id": "N:F1-ELB",
+   "floor": 1,
+   "x": 25.75,
+   "y": 12.75,
+   "type": "elevator",
+   "ref": "F1-ELB"
+  },
+  {
+   "id": "D:F1-ELB",
+   "floor": 1,
+   "x": 25.75,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-ELB"
+  },
+  {
+   "id": "N:F1-STE",
+   "floor": 1,
+   "x": 45.0,
+   "y": 15.75,
+   "type": "stairs",
+   "ref": "F1-STE"
+  },
+  {
+   "id": "D:F1-STE",
+   "floor": 1,
+   "x": 45.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F1-STE"
+  },
+  {
+   "id": "X:F1:W",
+   "floor": 1,
+   "x": 0.5,
+   "y": 10.0,
+   "type": "exit",
+   "ref": "F1-EXW",
+   "label": "Emergency Exit West"
+  },
+  {
+   "id": "K:F1:3",
+   "floor": 1,
+   "x": 3.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:4.5",
+   "floor": 1,
+   "x": 4.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:9.5",
+   "floor": 1,
+   "x": 9.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:15",
+   "floor": 1,
+   "x": 15.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:19.5",
+   "floor": 1,
+   "x": 19.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:22.5",
+   "floor": 1,
+   "x": 22.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:23.25",
+   "floor": 1,
+   "x": 23.25,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:25.75",
+   "floor": 1,
+   "x": 25.75,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:31",
+   "floor": 1,
+   "x": 31.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:38.5",
+   "floor": 1,
+   "x": 38.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:42",
+   "floor": 1,
+   "x": 42.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:45",
+   "floor": 1,
+   "x": 45.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "X:F1:E",
+   "floor": 1,
+   "x": 47.5,
+   "y": 10.0,
+   "type": "exit",
+   "ref": "F1-EXE",
+   "label": "Emergency Exit East"
+  },
+  {
+   "id": "N:F2-303",
+   "floor": 2,
+   "x": 6.0,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F2-303"
+  },
+  {
+   "id": "D:F2-303",
+   "floor": 2,
+   "x": 6.0,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F2-303"
+  },
+  {
+   "id": "N:F2-304",
+   "floor": 2,
+   "x": 18.0,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F2-304"
+  },
+  {
+   "id": "D:F2-304",
+   "floor": 2,
+   "x": 18.0,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F2-304"
+  },
+  {
+   "id": "N:F2-306",
+   "floor": 2,
+   "x": 30.0,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F2-306"
+  },
+  {
+   "id": "D:F2-306",
+   "floor": 2,
+   "x": 30.0,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F2-306"
+  },
+  {
+   "id": "N:F2-307",
+   "floor": 2,
+   "x": 42.0,
+   "y": 4.25,
+   "type": "room",
+   "ref": "F2-307"
+  },
+  {
+   "id": "D:F2-307",
+   "floor": 2,
+   "x": 42.0,
+   "y": 8.5,
+   "type": "door",
+   "ref": "F2-307"
+  },
+  {
+   "id": "N:F2-301",
+   "floor": 2,
+   "x": 11.5,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F2-301"
+  },
+  {
+   "id": "D:F2-301",
+   "floor": 2,
+   "x": 11.5,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F2-301"
+  },
+  {
+   "id": "N:F2-302",
+   "floor": 2,
+   "x": 32.0,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F2-302"
+  },
+  {
+   "id": "D:F2-302",
+   "floor": 2,
+   "x": 32.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F2-302"
+  },
+  {
+   "id": "N:F2-305",
+   "floor": 2,
+   "x": 39.5,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F2-305"
+  },
+  {
+   "id": "D:F2-305",
+   "floor": 2,
+   "x": 39.5,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F2-305"
+  },
+  {
+   "id": "N:F2-STW",
+   "floor": 2,
+   "x": 3.0,
+   "y": 15.75,
+   "type": "stairs",
+   "ref": "F2-STW"
+  },
+  {
+   "id": "D:F2-STW",
+   "floor": 2,
+   "x": 3.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F2-STW"
+  },
+  {
+   "id": "N:F2-WC",
+   "floor": 2,
+   "x": 19.5,
+   "y": 15.75,
+   "type": "room",
+   "ref": "F2-WC"
+  },
+  {
+   "id": "D:F2-WC",
+   "floor": 2,
+   "x": 19.5,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F2-WC"
+  },
+  {
+   "id": "N:F2-ELA",
+   "floor": 2,
+   "x": 23.25,
+   "y": 12.75,
+   "type": "elevator",
+   "ref": "F2-ELA"
+  },
+  {
+   "id": "D:F2-ELA",
+   "floor": 2,
+   "x": 23.25,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F2-ELA"
+  },
+  {
+   "id": "N:F2-ELB",
+   "floor": 2,
+   "x": 25.75,
+   "y": 12.75,
+   "type": "elevator",
+   "ref": "F2-ELB"
+  },
+  {
+   "id": "D:F2-ELB",
+   "floor": 2,
+   "x": 25.75,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F2-ELB"
+  },
+  {
+   "id": "N:F2-STE",
+   "floor": 2,
+   "x": 45.0,
+   "y": 15.75,
+   "type": "stairs",
+   "ref": "F2-STE"
+  },
+  {
+   "id": "D:F2-STE",
+   "floor": 2,
+   "x": 45.0,
+   "y": 11.5,
+   "type": "door",
+   "ref": "F2-STE"
+  },
+  {
+   "id": "X:F2:W",
+   "floor": 2,
+   "x": 0.5,
+   "y": 10.0,
+   "type": "exit",
+   "ref": "F2-EXW",
+   "label": "Emergency Exit West"
+  },
+  {
+   "id": "K:F2:3",
+   "floor": 2,
+   "x": 3.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:6",
+   "floor": 2,
+   "x": 6.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:11.5",
+   "floor": 2,
+   "x": 11.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:18",
+   "floor": 2,
+   "x": 18.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:19.5",
+   "floor": 2,
+   "x": 19.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:23.25",
+   "floor": 2,
+   "x": 23.25,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:25.75",
+   "floor": 2,
+   "x": 25.75,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:30",
+   "floor": 2,
+   "x": 30.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:32",
+   "floor": 2,
+   "x": 32.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:39.5",
+   "floor": 2,
+   "x": 39.5,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:42",
+   "floor": 2,
+   "x": 42.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:45",
+   "floor": 2,
+   "x": 45.0,
+   "y": 10.0,
+   "type": "corridor"
+  },
+  {
+   "id": "X:F2:E",
+   "floor": 2,
+   "x": 47.5,
+   "y": 10.0,
+   "type": "exit",
+   "ref": "F2-EXE",
+   "label": "Emergency Exit East"
+  }
+ ],
+ "edges": [
+  {
+   "id": "X:F0:W~K:F0:3",
+   "a": "X:F0:W",
+   "b": "K:F0:3",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:3~K:F0:4.5",
+   "a": "K:F0:3",
+   "b": "K:F0:4.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:4.5~K:F0:8.75",
+   "a": "K:F0:4.5",
+   "b": "K:F0:8.75",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:8.75~K:F0:13.5",
+   "a": "K:F0:8.75",
+   "b": "K:F0:13.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:13.5~K:F0:14.25",
+   "a": "K:F0:13.5",
+   "b": "K:F0:14.25",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:14.25~K:F0:19.5",
+   "a": "K:F0:14.25",
+   "b": "K:F0:19.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:19.5~K:F0:23.25",
+   "a": "K:F0:19.5",
+   "b": "K:F0:23.25",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:23.25~K:F0:24",
+   "a": "K:F0:23.25",
+   "b": "K:F0:24",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:24~K:F0:25.75",
+   "a": "K:F0:24",
+   "b": "K:F0:25.75",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:25.75~K:F0:32",
+   "a": "K:F0:25.75",
+   "b": "K:F0:32",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:32~K:F0:34.5",
+   "a": "K:F0:32",
+   "b": "K:F0:34.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:34.5~K:F0:39.5",
+   "a": "K:F0:34.5",
+   "b": "K:F0:39.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:39.5~K:F0:43.5",
+   "a": "K:F0:39.5",
+   "b": "K:F0:43.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:43.5~K:F0:45",
+   "a": "K:F0:43.5",
+   "b": "K:F0:45",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F0:45~X:F0:E",
+   "a": "K:F0:45",
+   "b": "X:F0:E",
+   "type": "corridor"
+  },
+  {
+   "id": "N:F0-101~D:F0-101",
+   "a": "N:F0-101",
+   "b": "D:F0-101",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:4.5~D:F0-101",
+   "a": "K:F0:4.5",
+   "b": "D:F0-101",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-102~D:F0-102",
+   "a": "N:F0-102",
+   "b": "D:F0-102",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:13.5~D:F0-102",
+   "a": "K:F0:13.5",
+   "b": "D:F0-102",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-REC~D:F0-REC",
+   "a": "N:F0-REC",
+   "b": "D:F0-REC",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:24~D:F0-REC",
+   "a": "K:F0:24",
+   "b": "D:F0-REC",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-103~D:F0-103",
+   "a": "N:F0-103",
+   "b": "D:F0-103",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:34.5~D:F0-103",
+   "a": "K:F0:34.5",
+   "b": "D:F0-103",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-104~D:F0-104",
+   "a": "N:F0-104",
+   "b": "D:F0-104",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:43.5~D:F0-104",
+   "a": "K:F0:43.5",
+   "b": "D:F0-104",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-105~D:F0-105",
+   "a": "N:F0-105",
+   "b": "D:F0-105",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:8.75~D:F0-105",
+   "a": "K:F0:8.75",
+   "b": "D:F0-105",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-106~D:F0-106",
+   "a": "N:F0-106",
+   "b": "D:F0-106",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:14.25~D:F0-106",
+   "a": "K:F0:14.25",
+   "b": "D:F0-106",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-107~D:F0-107",
+   "a": "N:F0-107",
+   "b": "D:F0-107",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:32~D:F0-107",
+   "a": "K:F0:32",
+   "b": "D:F0-107",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-108~D:F0-108",
+   "a": "N:F0-108",
+   "b": "D:F0-108",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:39.5~D:F0-108",
+   "a": "K:F0:39.5",
+   "b": "D:F0-108",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-STW~D:F0-STW",
+   "a": "N:F0-STW",
+   "b": "D:F0-STW",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:3~D:F0-STW",
+   "a": "K:F0:3",
+   "b": "D:F0-STW",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-WC~D:F0-WC",
+   "a": "N:F0-WC",
+   "b": "D:F0-WC",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:19.5~D:F0-WC",
+   "a": "K:F0:19.5",
+   "b": "D:F0-WC",
+   "type": "door"
+  },
+  {
+   "id": "D:F0-ELA~N:F0-ELA",
+   "a": "D:F0-ELA",
+   "b": "N:F0-ELA",
+   "type": "elevator_door"
+  },
+  {
+   "id": "K:F0:23.25~D:F0-ELA",
+   "a": "K:F0:23.25",
+   "b": "D:F0-ELA",
+   "type": "door"
+  },
+  {
+   "id": "D:F0-ELB~N:F0-ELB",
+   "a": "D:F0-ELB",
+   "b": "N:F0-ELB",
+   "type": "elevator_door"
+  },
+  {
+   "id": "K:F0:25.75~D:F0-ELB",
+   "a": "K:F0:25.75",
+   "b": "D:F0-ELB",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-STE~D:F0-STE",
+   "a": "N:F0-STE",
+   "b": "D:F0-STE",
+   "type": "room"
+  },
+  {
+   "id": "K:F0:45~D:F0-STE",
+   "a": "K:F0:45",
+   "b": "D:F0-STE",
+   "type": "door"
+  },
+  {
+   "id": "ENT:F0~N:F0-REC",
+   "a": "ENT:F0",
+   "b": "N:F0-REC",
+   "type": "door"
+  },
+  {
+   "id": "X:F1:W~K:F1:3",
+   "a": "X:F1:W",
+   "b": "K:F1:3",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:3~K:F1:4.5",
+   "a": "K:F1:3",
+   "b": "K:F1:4.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:4.5~K:F1:9.5",
+   "a": "K:F1:4.5",
+   "b": "K:F1:9.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:9.5~K:F1:15",
+   "a": "K:F1:9.5",
+   "b": "K:F1:15",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:15~K:F1:19.5",
+   "a": "K:F1:15",
+   "b": "K:F1:19.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:19.5~K:F1:22.5",
+   "a": "K:F1:19.5",
+   "b": "K:F1:22.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:22.5~K:F1:23.25",
+   "a": "K:F1:22.5",
+   "b": "K:F1:23.25",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:23.25~K:F1:25.75",
+   "a": "K:F1:23.25",
+   "b": "K:F1:25.75",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:25.75~K:F1:31",
+   "a": "K:F1:25.75",
+   "b": "K:F1:31",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:31~K:F1:38.5",
+   "a": "K:F1:31",
+   "b": "K:F1:38.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:38.5~K:F1:42",
+   "a": "K:F1:38.5",
+   "b": "K:F1:42",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:42~K:F1:45",
+   "a": "K:F1:42",
+   "b": "K:F1:45",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F1:45~X:F1:E",
+   "a": "K:F1:45",
+   "b": "X:F1:E",
+   "type": "corridor"
+  },
+  {
+   "id": "N:F1-201~D:F1-201",
+   "a": "N:F1-201",
+   "b": "D:F1-201",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:4.5~D:F1-201",
+   "a": "K:F1:4.5",
+   "b": "D:F1-201",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-LIB~D:F1-LIB",
+   "a": "N:F1-LIB",
+   "b": "D:F1-LIB",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:22.5~D:F1-LIB",
+   "a": "K:F1:22.5",
+   "b": "D:F1-LIB",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-202~D:F1-202",
+   "a": "N:F1-202",
+   "b": "D:F1-202",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:42~D:F1-202",
+   "a": "K:F1:42",
+   "b": "D:F1-202",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-203~D:F1-203",
+   "a": "N:F1-203",
+   "b": "D:F1-203",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:9.5~D:F1-203",
+   "a": "K:F1:9.5",
+   "b": "D:F1-203",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-206~D:F1-206",
+   "a": "N:F1-206",
+   "b": "D:F1-206",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:15~D:F1-206",
+   "a": "K:F1:15",
+   "b": "D:F1-206",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-204~D:F1-204",
+   "a": "N:F1-204",
+   "b": "D:F1-204",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:31~D:F1-204",
+   "a": "K:F1:31",
+   "b": "D:F1-204",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-205~D:F1-205",
+   "a": "N:F1-205",
+   "b": "D:F1-205",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:38.5~D:F1-205",
+   "a": "K:F1:38.5",
+   "b": "D:F1-205",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-STW~D:F1-STW",
+   "a": "N:F1-STW",
+   "b": "D:F1-STW",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:3~D:F1-STW",
+   "a": "K:F1:3",
+   "b": "D:F1-STW",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-WC~D:F1-WC",
+   "a": "N:F1-WC",
+   "b": "D:F1-WC",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:19.5~D:F1-WC",
+   "a": "K:F1:19.5",
+   "b": "D:F1-WC",
+   "type": "door"
+  },
+  {
+   "id": "D:F1-ELA~N:F1-ELA",
+   "a": "D:F1-ELA",
+   "b": "N:F1-ELA",
+   "type": "elevator_door"
+  },
+  {
+   "id": "K:F1:23.25~D:F1-ELA",
+   "a": "K:F1:23.25",
+   "b": "D:F1-ELA",
+   "type": "door"
+  },
+  {
+   "id": "D:F1-ELB~N:F1-ELB",
+   "a": "D:F1-ELB",
+   "b": "N:F1-ELB",
+   "type": "elevator_door"
+  },
+  {
+   "id": "K:F1:25.75~D:F1-ELB",
+   "a": "K:F1:25.75",
+   "b": "D:F1-ELB",
+   "type": "door"
+  },
+  {
+   "id": "N:F1-STE~D:F1-STE",
+   "a": "N:F1-STE",
+   "b": "D:F1-STE",
+   "type": "room"
+  },
+  {
+   "id": "K:F1:45~D:F1-STE",
+   "a": "K:F1:45",
+   "b": "D:F1-STE",
+   "type": "door"
+  },
+  {
+   "id": "X:F2:W~K:F2:3",
+   "a": "X:F2:W",
+   "b": "K:F2:3",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:3~K:F2:6",
+   "a": "K:F2:3",
+   "b": "K:F2:6",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:6~K:F2:11.5",
+   "a": "K:F2:6",
+   "b": "K:F2:11.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:11.5~K:F2:18",
+   "a": "K:F2:11.5",
+   "b": "K:F2:18",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:18~K:F2:19.5",
+   "a": "K:F2:18",
+   "b": "K:F2:19.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:19.5~K:F2:23.25",
+   "a": "K:F2:19.5",
+   "b": "K:F2:23.25",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:23.25~K:F2:25.75",
+   "a": "K:F2:23.25",
+   "b": "K:F2:25.75",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:25.75~K:F2:30",
+   "a": "K:F2:25.75",
+   "b": "K:F2:30",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:30~K:F2:32",
+   "a": "K:F2:30",
+   "b": "K:F2:32",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:32~K:F2:39.5",
+   "a": "K:F2:32",
+   "b": "K:F2:39.5",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:39.5~K:F2:42",
+   "a": "K:F2:39.5",
+   "b": "K:F2:42",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:42~K:F2:45",
+   "a": "K:F2:42",
+   "b": "K:F2:45",
+   "type": "corridor"
+  },
+  {
+   "id": "K:F2:45~X:F2:E",
+   "a": "K:F2:45",
+   "b": "X:F2:E",
+   "type": "corridor"
+  },
+  {
+   "id": "N:F2-303~D:F2-303",
+   "a": "N:F2-303",
+   "b": "D:F2-303",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:6~D:F2-303",
+   "a": "K:F2:6",
+   "b": "D:F2-303",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-304~D:F2-304",
+   "a": "N:F2-304",
+   "b": "D:F2-304",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:18~D:F2-304",
+   "a": "K:F2:18",
+   "b": "D:F2-304",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-306~D:F2-306",
+   "a": "N:F2-306",
+   "b": "D:F2-306",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:30~D:F2-306",
+   "a": "K:F2:30",
+   "b": "D:F2-306",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-307~D:F2-307",
+   "a": "N:F2-307",
+   "b": "D:F2-307",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:42~D:F2-307",
+   "a": "K:F2:42",
+   "b": "D:F2-307",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-301~D:F2-301",
+   "a": "N:F2-301",
+   "b": "D:F2-301",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:11.5~D:F2-301",
+   "a": "K:F2:11.5",
+   "b": "D:F2-301",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-302~D:F2-302",
+   "a": "N:F2-302",
+   "b": "D:F2-302",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:32~D:F2-302",
+   "a": "K:F2:32",
+   "b": "D:F2-302",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-305~D:F2-305",
+   "a": "N:F2-305",
+   "b": "D:F2-305",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:39.5~D:F2-305",
+   "a": "K:F2:39.5",
+   "b": "D:F2-305",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-STW~D:F2-STW",
+   "a": "N:F2-STW",
+   "b": "D:F2-STW",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:3~D:F2-STW",
+   "a": "K:F2:3",
+   "b": "D:F2-STW",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-WC~D:F2-WC",
+   "a": "N:F2-WC",
+   "b": "D:F2-WC",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:19.5~D:F2-WC",
+   "a": "K:F2:19.5",
+   "b": "D:F2-WC",
+   "type": "door"
+  },
+  {
+   "id": "D:F2-ELA~N:F2-ELA",
+   "a": "D:F2-ELA",
+   "b": "N:F2-ELA",
+   "type": "elevator_door"
+  },
+  {
+   "id": "K:F2:23.25~D:F2-ELA",
+   "a": "K:F2:23.25",
+   "b": "D:F2-ELA",
+   "type": "door"
+  },
+  {
+   "id": "D:F2-ELB~N:F2-ELB",
+   "a": "D:F2-ELB",
+   "b": "N:F2-ELB",
+   "type": "elevator_door"
+  },
+  {
+   "id": "K:F2:25.75~D:F2-ELB",
+   "a": "K:F2:25.75",
+   "b": "D:F2-ELB",
+   "type": "door"
+  },
+  {
+   "id": "N:F2-STE~D:F2-STE",
+   "a": "N:F2-STE",
+   "b": "D:F2-STE",
+   "type": "room"
+  },
+  {
+   "id": "K:F2:45~D:F2-STE",
+   "a": "K:F2:45",
+   "b": "D:F2-STE",
+   "type": "door"
+  },
+  {
+   "id": "N:F0-STW~N:F1-STW",
+   "a": "N:F0-STW",
+   "b": "N:F1-STW",
+   "type": "stairs",
+   "length_m": 11.0
+  },
+  {
+   "id": "N:F0-STE~N:F1-STE",
+   "a": "N:F0-STE",
+   "b": "N:F1-STE",
+   "type": "stairs",
+   "length_m": 11.0
+  },
+  {
+   "id": "N:F0-ELA~N:F1-ELA",
+   "a": "N:F0-ELA",
+   "b": "N:F1-ELA",
+   "type": "elevator",
+   "length_m": 3.6
+  },
+  {
+   "id": "N:F0-ELB~N:F1-ELB",
+   "a": "N:F0-ELB",
+   "b": "N:F1-ELB",
+   "type": "elevator",
+   "length_m": 3.6
+  },
+  {
+   "id": "N:F1-STW~N:F2-STW",
+   "a": "N:F1-STW",
+   "b": "N:F2-STW",
+   "type": "stairs",
+   "length_m": 11.0
+  },
+  {
+   "id": "N:F1-STE~N:F2-STE",
+   "a": "N:F1-STE",
+   "b": "N:F2-STE",
+   "type": "stairs",
+   "length_m": 11.0
+  },
+  {
+   "id": "N:F1-ELA~N:F2-ELA",
+   "a": "N:F1-ELA",
+   "b": "N:F2-ELA",
+   "type": "elevator",
+   "length_m": 3.6
+  },
+  {
+   "id": "N:F1-ELB~N:F2-ELB",
+   "a": "N:F1-ELB",
+   "b": "N:F2-ELB",
+   "type": "elevator",
+   "length_m": 3.6
+  }
+ ]
+}
